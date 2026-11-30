@@ -166,7 +166,9 @@ def admin_create_skill():
 def mentor_recommendations():
     """
     COMPLEX QUERY 2 (CQ-02): Multi-Criteria Mentor Recommendation Engine
-    Recommends mentors matching current mentee's declared skills and goals.
+    Recommends mentors who share skills with the current mentee, ranked by
+    matched skill count, average proficiency and average rating. Mentors with
+    5 or more ACTIVE mentorships are excluded.
     """
     user = get_current_user()
     mentee_id = user['id']
