@@ -162,11 +162,11 @@ INSERT INTO mentor_availability (id, mentor_id, day_of_week, start_time, end_tim
 INSERT INTO meetings (id, relation_id, scheduled_start, scheduled_end, meeting_link, agenda, status, cancellation_reason) VALUES
 -- Relation 1 Meetings (Ali & Ahmet)
 (1, 1, '2026-10-06 17:00:00', '2026-10-06 18:00:00', 'https://meet.jit.si/itu-mentorship-1', 'Initial alignment on database schema and project requirements.', 'COMPLETED', NULL),
-(2, 1, '2026-10-13 17:00:00', '2026-10-13 18:00:00', 'https://meet.jit.si/itu-mentorship-1', 'Deep dive into 3NF and BCNF normalization anomalies.', 'SCHEDULED', NULL),
+(2, 1, '2026-10-13 17:00:00', '2026-10-13 18:00:00', 'https://meet.jit.si/itu-mentorship-1', 'Deep dive into 3NF and BCNF normalization anomalies.', 'COMPLETED', NULL),
 
 -- Relation 2 Meetings (Ayse & Selin)
 (3, 2, '2026-10-07 18:00:00', '2026-10-07 19:00:00', 'https://meet.jit.si/itu-mentorship-2', 'Reviewing dataset curation and PyTorch DataLoader optimization.', 'COMPLETED', NULL),
-(4, 2, '2026-10-14 18:00:00', '2026-10-14 19:00:00', 'https://meet.jit.si/itu-mentorship-2', 'Hyperparameter tuning and loss convergence analysis.', 'SCHEDULED', NULL),
+(4, 2, '2026-10-14 18:00:00', '2026-10-14 19:00:00', 'https://meet.jit.si/itu-mentorship-2', 'Hyperparameter tuning and loss convergence analysis.', 'COMPLETED', NULL),
 
 -- Relation 3 Meetings (Burak & Mehmet)
 (5, 3, '2026-10-05 19:00:00', '2026-10-05 20:00:00', 'https://meet.jit.si/itu-mentorship-3', 'Resume revamp and identifying target junior software engineering roles.', 'COMPLETED', NULL),
