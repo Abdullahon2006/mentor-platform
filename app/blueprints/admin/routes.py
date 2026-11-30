@@ -1,5 +1,3 @@
-import sqlite3
-
 from flask import render_template, request, redirect, url_for, flash
 from mysql.connector import IntegrityError as MySQLIntegrityError
 from app.blueprints.admin import admin_bp
@@ -53,7 +51,7 @@ def delete_user(user_id):
 
     try:
         _, deleted_count = execute_query("DELETE FROM users WHERE id = %s", (user_id,))
-    except (MySQLIntegrityError, sqlite3.IntegrityError):
+    except MySQLIntegrityError:
         flash(
             "This user cannot be deleted because their account is linked to mentorship history.",
             "danger"
