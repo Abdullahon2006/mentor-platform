@@ -1,5 +1,4 @@
 from flask import render_template, request, redirect, url_for, flash
-from flask import g
 from app.blueprints.skills import skills_bp
 from app.db import fetch_one, fetch_all, execute_query, get_db
 from app.auth_util import login_required, role_required, get_current_user
@@ -262,17 +261,17 @@ def admin_edit_skill(skill_id):
 @skills_bp.route('/admin/<int:skill_id>/delete', methods=['POST'])
 @role_required('ADMIN')
 def admin_delete_skill(skill_id):
-    """Allows admins to delete a skill from the taxonomy."""
+    """Allows admins to delete a skill from the taxonomy (only if unassigned)."""
     conn = get_db()
-    mode = g.db_mode
 
     try:
-        if mode == 'DEMO_SQLITE':
-            conn.execute("BEGIN IMMEDIATE")
+        # role_required already ran a SELECT on this connection, which opened a
+        # transaction with an old snapshot. End it so the COUNT below reads
+        # data committed after we take the row lock.
+        conn.rollback()
 
         skill = fetch_one(
-            "SELECT id, name FROM skills WHERE id = %s"
-            + (" FOR UPDATE" if mode == 'MYSQL' else ""),
+            "SELECT id, name FROM skills WHERE id = %s FOR UPDATE",
             (skill_id,)
         )
 
@@ -288,10 +287,7 @@ def admin_delete_skill(skill_id):
 
         if assigned_users['total'] > 0:
             conn.rollback()
-            flash(
-                "Cannot delete this skill because it is assigned to users.",
-                "danger"
-            )
+            flash("Cannot delete this skill because it is assigned to users.", "danger")
             return redirect(url_for('skills.list_skills'))
 
         execute_query(
@@ -299,7 +295,6 @@ def admin_delete_skill(skill_id):
             (skill_id,),
             commit=False
         )
-
         conn.commit()
         flash(f"Skill '{skill['name']}' successfully deleted.", "success")
 

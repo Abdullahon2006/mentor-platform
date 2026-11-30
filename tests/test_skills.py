@@ -1,4 +1,3 @@
-from flask import g
 from unittest.mock import patch
 import pytest
 from app import create_app
@@ -407,8 +406,6 @@ def test_admin_delete_rejects_assigned_skill(client):
             {'total': 2}
         ]
 
-        mock_get_db.side_effect = lambda: setattr(g, 'db_mode', 'MYSQL') or mock_get_db.return_value
-
         with client.session_transaction() as session:
             session['user_id'] = 1
             session['role'] = 'ADMIN'
@@ -417,7 +414,8 @@ def test_admin_delete_rejects_assigned_skill(client):
 
         assert response.status_code == 302
         mock_execute.assert_not_called()
-        mock_get_db.return_value.rollback.assert_called_once()
+        assert mock_get_db.return_value.rollback.call_count == 2
+        mock_get_db.return_value.commit.assert_not_called()
 
 def test_admin_delete_unassigned_skill(client):
     fake_admin = {
@@ -440,8 +438,6 @@ def test_admin_delete_unassigned_skill(client):
             {'id': 5, 'name': 'Python'},
             {'total': 0}
         ]
-
-        mock_get_db.side_effect = lambda: setattr(g, 'db_mode', 'MYSQL') or mock_get_db.return_value
 
         with client.session_transaction() as session:
             session['user_id'] = 1
