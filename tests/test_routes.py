@@ -8,6 +8,22 @@ def client():
     with app.test_client() as client:
         yield client
 
+
+# Tables that the route tests below insert into through the app.
+_TOUCHED_TABLES = ('mentorship_goals', 'mentorship_applications', 'notifications')
+
+
+@pytest.fixture
+def cleanup_new_rows(client):
+    """Deletes rows the test created through the app, so the shared MySQL seed stays unchanged."""
+    from app.db import execute_query, fetch_one
+    with client.application.app_context():
+        before = {t: fetch_one(f"SELECT COALESCE(MAX(id), 0) AS m FROM {t}")['m'] for t in _TOUCHED_TABLES}
+    yield
+    with client.application.app_context():
+        for t in ('notifications', 'mentorship_applications', 'mentorship_goals'):
+            execute_query(f"DELETE FROM {t} WHERE id > %s", (before[t],))
+
 def test_browse_mentors(client):
     response = client.get('/mentors')
     assert response.status_code == 200
@@ -46,7 +62,7 @@ def test_mentee_login_and_dashboard(client):
     assert b"Welcome back, Ali!" in response.data
     assert b"Smart Mentor Matches" in response.data
 
-def test_mentee_goals_cq03(client):
+def test_mentee_goals_cq03(client, cleanup_new_rows):
     # Login as Mentee Ali Yilmaz
     client.post('/auth/login', data={
         'email': 'ali.yilmaz@itu.edu.tr',
@@ -70,7 +86,7 @@ def test_mentee_goals_cq03(client):
     assert b"Goal created successfully!" in res_create.data
     assert b"Learn Redis Caching Layer" in res_create.data
 
-def test_application_submission_and_withdrawal(client):
+def test_application_submission_and_withdrawal(client, cleanup_new_rows):
     # Login as Mentee Ali Yilmaz
     client.post('/auth/login', data={
         'email': 'ali.yilmaz@itu.edu.tr',
