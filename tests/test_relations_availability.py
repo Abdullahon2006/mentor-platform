@@ -3,7 +3,7 @@ Tests for Gaffar Dulkadir's module (feature/relations-availability):
 mentorship_relations (FR-10), mentor_availability (FR-11) and the CQ-04 mentor utilization query.
 
 Every test removes the rows it creates, so the suite can run against the shared
-demo/MySQL database:
+MySQL database:
 - test windows are always on Sunday (the seed data has no Sunday windows),
 - test applications/relations/meetings carry MARK in a text column,
 - test users use an e-mail that starts with 'pytest-relations-'.
@@ -354,6 +354,10 @@ def test_admin_deletes_relation_with_its_children(app, ids):
             "INSERT INTO reviews_and_ratings (relation_id, reviewer_id, reviewee_id, rating, review_text) VALUES (%s, %s, %s, 5, %s)",
             (relation, ids['mentee'], ids['mentor'], MARK)
         )
+        execute_query(
+            "INSERT INTO meeting_notes (meeting_id, author_id, summary) VALUES (%s, %s, %s)",
+            (meeting, ids['mentee'], MARK)
+        )
 
     login(app, MENTEE).post(f'/relations/{relation}/delete')   # a mentee is not allowed
     login(app, MENTOR).post(f'/relations/{relation}/delete')   # a mentor is not allowed
@@ -364,6 +368,7 @@ def test_admin_deletes_relation_with_its_children(app, ids):
     with app.app_context():
         assert fetch_one("SELECT id FROM meetings WHERE id = %s", (meeting,)) is None
         assert fetch_one("SELECT id FROM reviews_and_ratings WHERE relation_id = %s", (relation,)) is None
+        assert fetch_one("SELECT id FROM meeting_notes WHERE meeting_id = %s", (meeting,)) is None
         # the application goes back to WITHDRAWN so the mentee can apply again
         assert fetch_one("SELECT status FROM mentorship_applications WHERE id = %s", (application,))['status'] == 'WITHDRAWN'
 
