@@ -217,7 +217,7 @@ BOOKING_WEEKS_AHEAD = 6  # how many upcoming weeks a mentee can book into
 
 
 def _to_time(value):
-    """MySQL returns TIME columns as timedelta, the demo DB as 'HH:MM' or 'HH:MM:SS' strings."""
+    """MySQL returns TIME columns as timedelta; form input arrives as 'HH:MM' or 'HH:MM:SS' strings."""
     if isinstance(value, time):
         return value
     if isinstance(value, timedelta):
@@ -226,7 +226,7 @@ def _to_time(value):
 
 
 def _to_datetime(value):
-    """MySQL returns DATETIME as datetime objects, the demo DB as strings."""
+    """MySQL returns DATETIME as datetime objects; form input arrives as ISO strings."""
     if isinstance(value, datetime):
         return value
     return datetime.fromisoformat(str(value))
