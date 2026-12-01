@@ -61,6 +61,22 @@ python3 run.py
 ```
 Open your browser at `http://127.0.0.1:5000`.
 
+The app only runs on MySQL. There is no SQLite or other fallback: if MySQL is not reachable, every page shows the "database connection required" screen.
+
+### 4. Populate Realistic Data (optional, recommended for demos)
+`sql/02_seed_data.sql` loads 10 curated demo accounts. To add ~300 users with consistent activity across all 11 tables, run once on a freshly loaded database:
+```bash
+python3 seed_faker.py
+mysql -u root -p mentor_platform < sql/04_data_consistency_checks.sql   # every check should report 0 violations
+```
+
+### 5. Tests and Constraint Checks
+Tests run against the configured MySQL database and clean up the rows they create:
+```bash
+pytest -q
+mysql --force -u root -p mentor_platform < sql/05_constraint_tests_goals_applications.sql
+```
+
 ---
 
 ## 🔑 Demo Accounts
