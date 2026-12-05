@@ -1,5 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash
 from app.blueprints.reviews import reviews_bp
+from app.blueprints.applications.routes import CQ03_GOAL_PROGRESS_SQL
 from app.db import fetch_one, fetch_all, execute_query
 from app.auth_util import login_required, role_required, get_current_user
 
@@ -170,25 +171,5 @@ def goal_analytics():
     """
     user = get_current_user()
     mentee_id = user['id']
-
-    complex_sql = """
-        SELECT
-            g.id AS goal_id,
-            g.title AS goal_title,
-            g.status AS goal_status,
-            g.target_completion_date,
-            DATEDIFF(g.target_completion_date, CURRENT_DATE) AS days_until_target,
-            COALESCE(CONCAT(mentor.first_name, ' ', mentor.last_name), 'No Mentor Yet') AS assigned_mentor,
-            COUNT(DISTINCT mt.id) AS total_completed_sessions,
-            MAX(mt.scheduled_start) AS latest_session_date
-        FROM mentorship_goals g
-        LEFT JOIN mentorship_applications ma ON g.id = ma.goal_id AND ma.status = 'ACCEPTED'
-        LEFT JOIN mentorship_relations mr ON ma.id = mr.application_id
-        LEFT JOIN users mentor ON mr.mentor_id = mentor.id
-        LEFT JOIN meetings mt ON mr.id = mt.relation_id AND mt.status = 'COMPLETED'
-        WHERE g.mentee_id = %s
-        GROUP BY g.id, g.title, g.status, g.target_completion_date, mentor.first_name, mentor.last_name
-        ORDER BY g.target_completion_date ASC
-    """
-    goals_progress = fetch_all(complex_sql, (mentee_id,))
+    goals_progress = fetch_all(CQ03_GOAL_PROGRESS_SQL, (mentee_id,))
     return render_template('reviews/goal_analytics.html', goals_progress=goals_progress)
