@@ -72,12 +72,14 @@ WHERE u.id = @target_user_id;
 -- 2. Weighted average proficiency score across matched skills (EXPERT=4 .. BEGINNER=1).
 -- 3. Overall historical average rating of the mentor.
 -- 4. Exclusion of mentors who have reached maximum active capacity (e.g. >= 5 active mentees).
+-- 5. Optional skill-category filter (same as the category dropdown on
+--    /skills/recommendations); leave @target_category empty for all categories.
 --
 -- Relational operations demonstrated:
--- - Multi-table INNER JOIN (`users`, `user_skills`)
+-- - Multi-table INNER JOIN (`users`, `user_skills`, `skills`)
 -- - LEFT JOIN with pre-aggregated derived table (`reviews_and_ratings`)
 -- - LEFT JOIN with filtered active relationship set (`mentorship_relations`)
--- - Correlated / Nested subquery in WHERE clause (`WHERE us.skill_id IN (SELECT ...)`)
+-- - Nested (non-correlated) subquery in WHERE clause (`WHERE us.skill_id IN (SELECT ...)`)
 -- - Subquery with HAVING clause to filter out overloaded mentors
 -- - CASE expression for categorical-to-numeric scale conversion
 -- - Aggregations (`COUNT(DISTINCT ...)`, `AVG(...)`, `COALESCE(...)`, `ROUND(...)`)
@@ -85,6 +87,7 @@ WHERE u.id = @target_user_id;
 -- =====================================================================
 
 SET @target_mentee_id = 6;
+SET @target_category = '';   -- e.g. 'Programming'
 
 SELECT 
     m.id AS mentor_id,
@@ -102,6 +105,7 @@ SELECT
     COUNT(DISTINCT rel.id) AS active_mentees_count
 FROM users m
 JOIN user_skills us ON m.id = us.user_id
+JOIN skills s ON us.skill_id = s.id
 LEFT JOIN (
     SELECT reviewee_id, ROUND(AVG(rating), 2) AS avg_rating
     FROM reviews_and_ratings
@@ -110,6 +114,7 @@ LEFT JOIN (
 LEFT JOIN mentorship_relations rel 
     ON m.id = rel.mentor_id AND rel.status = 'ACTIVE'
 WHERE m.role = 'MENTOR'
+  AND (@target_category = '' OR s.category = @target_category)
   AND us.skill_id IN (
       SELECT skill_id 
       FROM user_skills 

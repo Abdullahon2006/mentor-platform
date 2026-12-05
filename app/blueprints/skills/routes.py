@@ -1,7 +1,32 @@
 from flask import render_template, request, redirect, url_for, flash
+from mysql.connector import Error, errorcode
 from app.blueprints.skills import skills_bp
 from app.db import fetch_one, fetch_all, execute_query, get_db
 from app.auth_util import login_required, role_required, get_current_user
+
+# Column sizes from sql/01_schema.sql, checked before the INSERT/UPDATE so the
+# admin gets a clear message instead of a MySQL "Data too long" error.
+SKILL_NAME_MAX = 80        # skills.name VARCHAR(80)
+SKILL_CATEGORY_MAX = 60    # skills.category VARCHAR(60)
+# Same upper bound as the max attribute of the form field in skills/manage.html.
+MAX_YEARS_EXPERIENCE = 40
+
+
+def _escape_like(text):
+    """Escapes LIKE wildcards so '%' and '_' typed by the user match literally."""
+    return text.replace('\\', '\\\\').replace('%', '\\%').replace('_', '\\_')
+
+
+def _skill_form_error(name, category):
+    """Returns an error message for an invalid admin skill form, or None."""
+    if not name or not category:
+        return "Skill name and category are required."
+    if len(name) > SKILL_NAME_MAX:
+        return f"Skill name must be at most {SKILL_NAME_MAX} characters."
+    if len(category) > SKILL_CATEGORY_MAX:
+        return f"Category must be at most {SKILL_CATEGORY_MAX} characters."
+    return None
+
 
 @skills_bp.route('/')
 def list_skills():
@@ -21,7 +46,7 @@ def list_skills():
 
     if search:
         sql += " AND s.name LIKE %s"
-        params.append(f"%{search}%")
+        params.append(f"%{_escape_like(search)}%")
 
     if category:
         sql += " AND s.category = %s"
@@ -69,10 +94,13 @@ def manage_user_skills():
 
         try:
             years_exp = int(years_of_experience)
-            if years_exp < 0:
+            if years_exp < 0 or years_exp > MAX_YEARS_EXPERIENCE:
                 raise ValueError
         except (ValueError, TypeError):
-            flash("Years of experience must be a non-negative integer.", "danger")
+            flash(
+                f"Years of experience must be a whole number between 0 and {MAX_YEARS_EXPERIENCE}.",
+                "danger"
+            )
             return redirect(url_for('skills.manage_user_skills'))
 
 
@@ -98,13 +126,14 @@ def manage_user_skills():
             flash("The selected skill does not exist.", "danger")
             return redirect(url_for('skills.manage_user_skills'))
 
-        # Insert or update using raw SQL
+        # Insert or update using raw SQL. The row alias form replaces VALUES(col),
+        # which is deprecated since MySQL 8.0.20 (warning 1287).
         upsert_sql = """
             INSERT INTO user_skills (user_id, skill_id, proficiency, years_of_experience)
-            VALUES (%s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s) AS incoming
             ON DUPLICATE KEY UPDATE
-                proficiency = VALUES(proficiency),
-                years_of_experience = VALUES(years_of_experience)
+                proficiency = incoming.proficiency,
+                years_of_experience = incoming.years_of_experience
         """
         execute_query(upsert_sql, (user_id, skill_id, proficiency, years_exp))
         flash("Skill successfully updated on your profile!", "success")
@@ -136,8 +165,12 @@ def remove_user_skill(user_skill_id):
     """Deletes a skill endorsement from user's profile."""
     user = get_current_user()
     delete_sql = "DELETE FROM user_skills WHERE id = %s AND user_id = %s"
-    execute_query(delete_sql, (user_skill_id, user['id']))
-    flash("Skill removed from your profile.", "info")
+    _, deleted = execute_query(delete_sql, (user_skill_id, user['id']))
+    if deleted:
+        flash("Skill removed from your profile.", "info")
+    else:
+        # Row does not exist or belongs to another user: nothing was deleted.
+        flash("That skill is not on your profile.", "warning")
     return redirect(url_for('skills.manage_user_skills'))
 
 @skills_bp.route('/admin/create', methods=['POST'])
@@ -148,16 +181,21 @@ def admin_create_skill():
     category = request.form.get('category', '').strip()
     description = request.form.get('description', '').strip()
 
-    if not name or not category:
-        flash("Skill name and category are required.", "danger")
+    form_error = _skill_form_error(name, category)
+    if form_error:
+        flash(form_error, "danger")
         return redirect(url_for('skills.list_skills'))
 
     insert_sql = "INSERT INTO skills (name, category, description) VALUES (%s, %s, %s)"
     try:
         execute_query(insert_sql, (name, category, description))
         flash(f"Skill '{name}' successfully created in taxonomy.", "success")
-    except Exception as err:
-        flash(f"Could not create skill: {err}", "danger")
+    except Error as err:
+        # Never show the raw MySQL error text to the user.
+        if err.errno == errorcode.ER_DUP_ENTRY:
+            flash(f"A skill named '{name}' already exists.", "danger")
+        else:
+            flash("Could not create the skill.", "danger")
 
     return redirect(url_for('skills.list_skills'))
 
@@ -236,8 +274,9 @@ def admin_edit_skill(skill_id):
     name = request.form.get('name', '').strip()
     category = request.form.get('category', '').strip()
     description = request.form.get('description', '').strip()
-    if not name or not category:
-        flash("Skill name and category are required.", "danger")
+    form_error = _skill_form_error(name, category)
+    if form_error:
+        flash(form_error, "danger")
         return redirect(url_for('skills.list_skills'))
     skill = fetch_one(
         "SELECT id FROM skills WHERE id = %s",
@@ -255,8 +294,11 @@ def admin_edit_skill(skill_id):
     try:
         execute_query(update_sql, (name, category, description, skill_id))
         flash(f"Skill '{name}' successfully updated.", "success")
-    except Exception:
-        flash("Could not update skill. The skill name may already exist.", "danger")
+    except Error as err:
+        if err.errno == errorcode.ER_DUP_ENTRY:
+            flash(f"A skill named '{name}' already exists.", "danger")
+        else:
+            flash("Could not update the skill.", "danger")
 
     return redirect(url_for('skills.list_skills'))
 
