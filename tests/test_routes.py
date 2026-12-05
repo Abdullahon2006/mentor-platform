@@ -87,6 +87,8 @@ def test_mentee_goals_cq03(client, cleanup_new_rows):
     assert b"Learn Redis Caching Layer" in res_create.data
 
 def test_application_submission_and_withdrawal(client, cleanup_new_rows):
+    from app.db import fetch_one
+
     # Login as Mentee Ali Yilmaz
     client.post('/auth/login', data={
         'email': 'ali.yilmaz@itu.edu.tr',
@@ -106,6 +108,137 @@ def test_application_submission_and_withdrawal(client, cleanup_new_rows):
     assert b"Selin Kaya" in res_list.data
     assert b"PENDING" in res_list.data
     assert b"Withdraw" in res_list.data
+
+    # Duplicate open application to the same mentor must be blocked (C3)
+    res_dup = client.post('/apply/3', data={
+        'message': 'Second pending application should be blocked.'
+    }, follow_redirects=True)
+    assert res_dup.status_code == 200
+    assert b"already have a PENDING application" in res_dup.data
+
+    with client.application.app_context():
+        app_row = fetch_one(
+            "SELECT id, status FROM mentorship_applications "
+            "WHERE mentee_id = 6 AND mentor_id = 3 AND status = 'PENDING' "
+            "ORDER BY id DESC LIMIT 1"
+        )
+        assert app_row is not None
+        app_id = app_row['id']
+
+    # Withdraw the pending application
+    res_withdraw = client.post(f'/applications/{app_id}/withdraw', follow_redirects=True)
+    assert res_withdraw.status_code == 200
+    assert b"Application withdrawn successfully." in res_withdraw.data
+
+    with client.application.app_context():
+        updated = fetch_one(
+            "SELECT status, decided_at FROM mentorship_applications WHERE id = %s",
+            (app_id,)
+        )
+        assert updated['status'] == 'WITHDRAWN'
+        assert updated['decided_at'] is not None
+
+    # Withdrawing a non-PENDING application must be rejected
+    res_again = client.post(f'/applications/{app_id}/withdraw', follow_redirects=True)
+    assert res_again.status_code == 200
+    assert b"Only pending applications can be withdrawn." in res_again.data
+
+
+def test_goal_ownership_rejection_status_and_delete(client, cleanup_new_rows):
+    from app.db import fetch_one
+
+    # Login as Mentee Ali Yilmaz (id=6)
+    client.post('/auth/login', data={
+        'email': 'ali.yilmaz@itu.edu.tr',
+        'password': 'password123'
+    }, follow_redirects=True)
+
+    # C6 guard: submitting with another mentee's goal (goal id=2 belongs to Ayse Can id=7) must fail
+    res_foreign_goal = client.post('/apply/3', data={
+        'goal_id': '2',
+        'message': 'Trying to attach another mentee goal.'
+    }, follow_redirects=True)
+    assert res_foreign_goal.status_code == 200
+    assert b"Selected goal does not belong to your account." in res_foreign_goal.data
+
+    # Create a goal, link it to an application, verify status updates and ON DELETE SET NULL
+    client.post('/goals/manage', data={
+        'action': 'create',
+        'title': 'Temporary Test Goal For Delete',
+        'description': 'Testing status and cascade set null',
+        'target_date': '2026-12-20'
+    }, follow_redirects=True)
+
+    with client.application.app_context():
+        goal = fetch_one(
+            "SELECT id FROM mentorship_goals WHERE mentee_id = 6 AND title = 'Temporary Test Goal For Delete'"
+        )
+        assert goal is not None
+        goal_id = goal['id']
+
+    res_abandoned = client.post('/goals/manage', data={
+        'action': 'update_status',
+        'goal_id': goal_id,
+        'status': 'ABANDONED'
+    }, follow_redirects=True)
+    assert res_abandoned.status_code == 200
+    assert b"Goal status updated." in res_abandoned.data
+
+    res_linked_app = client.post('/apply/3', data={
+        'goal_id': str(goal_id),
+        'message': 'Application linked to test goal before goal deletion.'
+    }, follow_redirects=True)
+    assert b"Application sent successfully!" in res_linked_app.data
+
+    with client.application.app_context():
+        linked_app = fetch_one(
+            "SELECT id, goal_id FROM mentorship_applications WHERE mentee_id = 6 AND goal_id = %s",
+            (goal_id,)
+        )
+        assert linked_app is not None
+        linked_app_id = linked_app['id']
+
+    # Deleting the goal keeps the application with goal_id = NULL (fk_apps_goal ON DELETE SET NULL)
+    res_del = client.post('/goals/manage', data={
+        'action': 'delete',
+        'goal_id': goal_id
+    }, follow_redirects=True)
+    assert res_del.status_code == 200
+    assert b"Goal removed." in res_del.data
+
+    with client.application.app_context():
+        after_del = fetch_one(
+            "SELECT id, goal_id FROM mentorship_applications WHERE id = %s",
+            (linked_app_id,)
+        )
+        assert after_del is not None
+        assert after_del['goal_id'] is None
+
+    # Login as Mentor Selin Kaya (id=3) and reject the pending application
+    client.post('/auth/login', data={
+        'email': 'selin.kaya@ailabs.org',
+        'password': 'password123'
+    }, follow_redirects=True)
+    res_reject = client.post(
+        f'/applications/{linked_app_id}/decide',
+        data={'decision': 'REJECTED'},
+        follow_redirects=True
+    )
+    assert res_reject.status_code == 200
+    assert b"Application declined." in res_reject.data
+
+    with client.application.app_context():
+        rejected = fetch_one(
+            "SELECT status, decided_at FROM mentorship_applications WHERE id = %s",
+            (linked_app_id,)
+        )
+        assert rejected['status'] == 'REJECTED'
+        assert rejected['decided_at'] is not None
+        rel = fetch_one(
+            "SELECT id FROM mentorship_relations WHERE application_id = %s",
+            (linked_app_id,)
+        )
+        assert rel is None
 
 def test_mentor_decide_application_capacity_and_atomic(client):
     from app.db import execute_query, fetch_one
