@@ -8,9 +8,23 @@ MENTOR_CAPACITY = 5
 
 @applications_bp.route('/mentors')
 def browse_mentors():
-    """Mentees and visitors can search & filter mentors by skill, keyword, or rating."""
+    """Mentees and visitors can search & filter mentors by skill, keyword, or rating.
+
+    FR-06 filters (skill, skill category, minimum proficiency) are combined on
+    the SAME user_skills row: "category Databases, at least ADVANCED" finds
+    mentors with an ADVANCED-or-better skill in Databases, not one skill of
+    each kind.
+    """
+    # Proficiency levels in ascending order. FIELD() maps them to 1..4, so
+    # "at least ADVANCED" becomes FIELD(us.proficiency, ...) >= 3.
+    proficiency_levels = ('BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT')
+
     skill_filter = request.args.get('skill_id', type=int)
     search_query = request.args.get('q', '').strip()
+    category_filter = request.args.get('category', '').strip()
+    min_proficiency = request.args.get('min_proficiency', '').strip().upper()
+    if min_proficiency not in proficiency_levels:
+        min_proficiency = ''
 
     base_sql = """
         SELECT
@@ -30,10 +44,22 @@ def browse_mentors():
     where_clauses = ["m.role = 'MENTOR'"]
     params = []
 
+    if skill_filter or category_filter or min_proficiency:
+        base_sql += " JOIN user_skills us ON m.id = us.user_id JOIN skills s ON us.skill_id = s.id"
+
     if skill_filter:
-        base_sql += " JOIN user_skills us ON m.id = us.user_id"
         where_clauses.append("us.skill_id = %s")
         params.append(skill_filter)
+
+    if category_filter:
+        where_clauses.append("s.category = %s")
+        params.append(category_filter)
+
+    if min_proficiency:
+        where_clauses.append(
+            "FIELD(us.proficiency, 'BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'EXPERT') >= %s"
+        )
+        params.append(proficiency_levels.index(min_proficiency) + 1)
 
     if search_query:
         where_clauses.append("(m.first_name LIKE %s OR m.last_name LIKE %s OR m.current_title LIKE %s OR m.organization LIKE %s)")
@@ -46,10 +72,21 @@ def browse_mentors():
 
     mentors = fetch_all(base_sql, tuple(params) if params else None)
 
-    # Fetch all skills for filter dropdown
+    # Fetch skills and categories for the filter dropdowns
     skills = fetch_all("SELECT id, name, category FROM skills ORDER BY category, name")
+    categories = fetch_all("SELECT DISTINCT category FROM skills ORDER BY category")
 
-    return render_template('mentors/browse.html', mentors=mentors, skills=skills, selected_skill=skill_filter, search_query=search_query)
+    return render_template(
+        'mentors/browse.html',
+        mentors=mentors,
+        skills=skills,
+        categories=categories,
+        proficiency_levels=proficiency_levels,
+        selected_skill=skill_filter,
+        selected_category=category_filter,
+        selected_proficiency=min_proficiency,
+        search_query=search_query
+    )
 
 @applications_bp.route('/mentors/<int:mentor_id>')
 def mentor_detail(mentor_id):
