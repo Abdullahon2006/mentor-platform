@@ -159,13 +159,13 @@
                     <div class="mb-3">
                         <label class="form-label">Skill Name *</label>
                         <input type="text" class="form-control"
-                               name="name" value="{{ s.name }}" required>
+                               name="name" value="{{ s.name }}" maxlength="80" required>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Category *</label>
                         <input type="text" class="form-control"
-                               name="category" value="{{ s.category }}" required>
+                               name="category" value="{{ s.category }}" maxlength="60" required>
                     </div>
 
                     <div class="mb-3">
@@ -242,11 +242,11 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Skill Name *</label>
-                        <input type="text" class="form-control" name="name" required placeholder="e.g. Distributed Caching">
+                        <input type="text" class="form-control" name="name" maxlength="80" required placeholder="e.g. Distributed Caching">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Category *</label>
-                        <input type="text" class="form-control" name="category" required placeholder="e.g. System Architecture">
+                        <input type="text" class="form-control" name="category" maxlength="60" required placeholder="e.g. System Architecture">
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Description</label>

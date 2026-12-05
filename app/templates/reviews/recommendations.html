@@ -79,7 +79,11 @@
                                 <p class="text-primary small mb-0 fw-semibold">{{ rec.current_title }}</p>
                                 <p class="text-muted small mb-2">{{ rec.organization }}</p>
                             </div>
+                            {% if rec.mentor_rating and rec.mentor_rating > 0 %}
                             <span class="badge bg-warning text-dark fs-6">★ {{ rec.mentor_rating }}</span>
+                            {% else %}
+                            <span class="badge bg-light text-muted border">No reviews yet</span>
+                            {% endif %}
                         </div>
 
                         <!-- Match Metrics -->
