@@ -214,6 +214,9 @@ def test_goal_ownership_rejection_status_and_delete(client, cleanup_new_rows):
         assert after_del is not None
         assert after_del['goal_id'] is None
 
+    # Log out Ali first because /auth/login redirects when a session is already active
+    client.get('/auth/logout')
+
     # Login as Mentor Selin Kaya (id=3) and reject the pending application
     client.post('/auth/login', data={
         'email': 'selin.kaya@ailabs.org',
