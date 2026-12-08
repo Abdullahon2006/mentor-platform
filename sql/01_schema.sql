@@ -229,3 +229,57 @@ CREATE TABLE meeting_notes (
         REFERENCES users (id) ON DELETE CASCADE,
     INDEX idx_notes_meeting (meeting_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Triggers: business rules from Milestone 1 enforced by the DBMS itself
+-- (the Flask routes check the same rules first and show a friendly message;
+--  these triggers are the last line of defence for any other writer).
+-- Add new triggers to this block. DELIMITER is needed for the mysql client.
+-- =====================================================================
+DELIMITER $$
+
+-- M1 rule: a mentor can have at most 5 ACTIVE mentees.
+-- The mentor is read from the application (application_id), so the rule
+-- does not depend on mentorship_relations.mentor_id.
+CREATE TRIGGER trg_relations_capacity_insert
+BEFORE INSERT ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    DECLARE v_active INT;
+    IF NEW.status = 'ACTIVE' THEN
+        SELECT mentor_id INTO v_mentor
+          FROM mentorship_applications WHERE id = NEW.application_id;
+        SELECT COUNT(*) INTO v_active
+          FROM mentorship_relations r
+          JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE a.mentor_id = v_mentor AND r.status = 'ACTIVE';
+        IF v_active >= 5 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has 5 active mentees';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_relations_capacity_update
+BEFORE UPDATE ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    DECLARE v_active INT;
+    IF NEW.status = 'ACTIVE'
+       AND (OLD.status <> 'ACTIVE' OR NEW.application_id <> OLD.application_id) THEN
+        SELECT mentor_id INTO v_mentor
+          FROM mentorship_applications WHERE id = NEW.application_id;
+        SELECT COUNT(*) INTO v_active
+          FROM mentorship_relations r
+          JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE a.mentor_id = v_mentor AND r.status = 'ACTIVE' AND r.id <> OLD.id;
+        IF v_active >= 5 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has 5 active mentees';
+        END IF;
+    END IF;
+END$$
+
+DELIMITER ;
