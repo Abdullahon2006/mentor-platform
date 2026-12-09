@@ -72,7 +72,7 @@ def B(n): return G[n]['y'] + G[n]['h']
 
 # ---- layout (A = top of users) ---------------------------------------------
 A, LANE, STUB = 200, 18, 36
-GAP_0, GAP_1, GAP_2, GAP_3 = 120, 130, 2 * STUB + 2 * LANE, 2 * STUB + LANE
+GAP_0, GAP_1, GAP_2, GAP_3 = 170, 160, 2 * STUB + 2 * LANE, 140
 LEFT = ('notifications', 'user_skills', 'mentor_availability', 'skills')
 MID3 = ('meetings', 'meeting_notes', 'reviews_and_ratings')
 
@@ -99,51 +99,53 @@ align('meetings', 1, 'mentorship_relations', 0)                    # relation_id
 G['meeting_notes']['y'] = B('meetings') + 40
 G['reviews_and_ratings']['y'] = max(B('meeting_notes') + 40,
                                     B('mentorship_relations') + 40 - (HEAD + ROW + ROW / 2))
-align('user_skills', 1, 'users', 4)                                # user_id level with users row 4
+align('user_skills', 1, 'users', 4)
 G['notifications']['y'] = G['user_skills']['y'] - 40 - G['notifications']['h']
 G['mentor_availability']['y'] = B('user_skills') + 40
 G['skills']['y'] = B('mentor_availability') + 40
 
 # ---- relationships -----------------------------------------------------------
+# Every line leaves the parent's PK row and enters the child's FK row. Lines that
+# share a PK row leave it as one trunk with one end symbol and split at a dot.
 # ends: one = exactly one, zero_one = zero or one, zero_many = zero or many
-# start: (table, side, row index, or x offset for a bottom start); end: (table, side, column)
+# start: (table, side, row index); end: (table, side, column)
 # waypoints ('X', x) / ('Y', y) run between the start and the final turn into the child row
 low = max(B(n) for n in T if n not in LEFT) + 40                    # bottom corridor
 CORR = [low + LANE * k for k in range(5)]
-uw = G['users']['w']
-TRUNK = uw - 60                                                     # x offset of the shared trunk under users
 lane_s = xl - STUB                                                  # left of every left-column table
-lane_l = xl + wl + STUB + 4
-lane_g1 = R('users') + 44
+lane_l = L('users') - 28                                            # users.id trunk, left side
+lane_g1 = R('users') + 28                                           # users.id trunk, right side
 lane_g2 = x1 + w1 + STUB
-lane_g3 = R('mentorship_relations') + STUB
+split_r = R('mentorship_relations') + 24                            # relations.id split
+lane_g3 = x3 - STUB - LANE
 lane_r = x3 + w3 + STUB
+UL, UR = [('X', lane_l)], [('X', lane_g1)]
 
 E = [
  # label, parent start, child end, parent end, child end, waypoints, label placement
- ('has', ('users', 'L', 4), ('user_skills', 'R', 'user_id'), 'one', 'zero_many', [], None),
+ ('receives', ('users', 'L', 0), ('notifications', 'R', 'user_id'), 'one', 'zero_many', UL, 'end'),
+ ('has', ('users', 'L', 0), ('user_skills', 'R', 'user_id'), 'one', 'zero_many', UL, 'end'),
+ ('publishes (mentor)', ('users', 'L', 0), ('mentor_availability', 'R', 'mentor_id'), 'one', 'zero_many', UL, 'end'),
  ('held by', ('skills', 'L', 0), ('user_skills', 'L', 'skill_id'), 'one', 'zero_many', [('X', lane_s)], 'end'),
- ('receives', ('users', 'L', 1), ('notifications', 'R', 'user_id'), 'one', 'zero_many', [('X', lane_l)], None),
- ('publishes (mentor)', ('users', 'L', 8), ('mentor_availability', 'R', 'mentor_id'), 'one', 'zero_many', [('X', lane_l)], None),
- ('submits (mentee)', ('users', 'R', 1), ('mentorship_applications', 'L', 'mentee_id'), 'one', 'zero_many', [], None),
- ('receives (mentor)', ('users', 'R', 2), ('mentorship_applications', 'L', 'mentor_id'), 'one', 'zero_many', [], 'below'),
- ('defines (mentee)', ('users', 'R', 9), ('mentorship_goals', 'L', 'mentee_id'), 'one', 'zero_many', [('X', lane_g1)], None),
+ ('submits (mentee)', ('users', 'R', 0), ('mentorship_applications', 'L', 'mentee_id'), 'one', 'zero_many', UR, 'end'),
+ ('receives (mentor)', ('users', 'R', 0), ('mentorship_applications', 'L', 'mentor_id'), 'one', 'zero_many', UR, 'end_below'),
+ ('defines (mentee)', ('users', 'R', 0), ('mentorship_goals', 'L', 'mentee_id'), 'one', 'zero_many', UR, 'end'),
+ ('mentee in', ('users', 'R', 0), ('mentorship_relations', 'L', 'mentee_id'), 'one', 'zero_many',
+     UR + [('Y', CORR[0]), ('X', lane_g2 + LANE)], 'corr'),
+ ('mentor in', ('users', 'R', 0), ('mentorship_relations', 'L', 'mentor_id'), 'one', 'zero_many',
+     UR + [('Y', CORR[1]), ('X', lane_g2 + 2 * LANE)], 'corr'),
+ ('writes (reviewer)', ('users', 'R', 0), ('reviews_and_ratings', 'L', 'reviewer_id'), 'one', 'zero_many',
+     UR + [('Y', CORR[2]), ('X', lane_g3)], 'corr'),
+ ('receives (reviewee)', ('users', 'R', 0), ('reviews_and_ratings', 'L', 'reviewee_id'), 'one', 'zero_many',
+     UR + [('Y', CORR[3]), ('X', lane_g3 + LANE)], 'corr'),
+ ('writes (author)', ('users', 'R', 0), ('meeting_notes', 'R', 'author_id'), 'one', 'zero_many',
+     UR + [('Y', CORR[4]), ('X', lane_r + LANE)], 'corr'),
  ('targets', ('mentorship_goals', 'R', 0), ('mentorship_applications', 'R', 'goal_id'), 'zero_one', 'zero_many', [('X', lane_g2)], 'end'),
  ('becomes (if ACCEPTED)', ('mentorship_applications', 'R', 0), ('mentorship_relations', 'L', 'application_id'), 'one', 'zero_one', [], None),
- ('mentee in', ('users', 'B', TRUNK), ('mentorship_relations', 'L', 'mentee_id'), 'one', 'zero_many',
-     [('Y', CORR[0]), ('X', lane_g2 + LANE)], 'corr'),
- ('mentor in', ('users', 'B', TRUNK), ('mentorship_relations', 'L', 'mentor_id'), 'one', 'zero_many',
-     [('Y', CORR[1]), ('X', lane_g2 + 2 * LANE)], 'corr'),
  ('schedules', ('mentorship_relations', 'R', 0), ('meetings', 'L', 'relation_id'), 'one', 'zero_many', [], None),
- ('evaluated by', ('mentorship_relations', 'B', G['mentorship_relations']['w'] - 40), ('reviews_and_ratings', 'L', 'relation_id'),
-     'one', 'zero_many', [], 'end'),
- ('writes (reviewer)', ('users', 'B', TRUNK), ('reviews_and_ratings', 'L', 'reviewer_id'), 'one', 'zero_many',
-     [('Y', CORR[2]), ('X', lane_g3)], 'corr'),
- ('receives (reviewee)', ('users', 'B', TRUNK), ('reviews_and_ratings', 'L', 'reviewee_id'), 'one', 'zero_many',
-     [('Y', CORR[3]), ('X', lane_g3 + LANE)], 'corr'),
+ ('evaluated by', ('mentorship_relations', 'R', 0), ('reviews_and_ratings', 'L', 'relation_id'), 'one', 'zero_many',
+     [('X', split_r)], 'end'),
  ('documented by', ('meetings', 'R', 0), ('meeting_notes', 'R', 'meeting_id'), 'one', 'zero_many', [('X', lane_r)], 'vert'),
- ('writes (author)', ('users', 'B', TRUNK), ('meeting_notes', 'R', 'author_id'), 'one', 'zero_many',
-     [('Y', CORR[4]), ('X', lane_r + LANE)], 'corr'),
 ]
 
 def start_point(t, side, v):
@@ -182,9 +184,19 @@ def marker(p, d, kind):
         seg(at(0, -8), at(15)); seg(at(0, 8), at(15)); circ(at(22))
     return ''.join(s)
 
-svg_body, labels, drawn = [], [], set()
-for k in range(4):                                                  # branch points on the users trunk
-    svg_body.append(f'<circle cx="{L("users") + TRUNK:.1f}" cy="{CORR[k]:.1f}" r="3" fill="{LINE}" stroke="none"/>')
+def split_points(paths):
+    """Points where lines from one PK row go different ways (drawn as dots)."""
+    def unit(a, b): return (round((b[0] > a[0]) - (b[0] < a[0])), round((b[1] > a[1]) - (b[1] < a[1])))
+    def on(v, a, b):
+        return (min(a[0], b[0]) - .01 <= v[0] <= max(a[0], b[0]) + .01 and
+                min(a[1], b[1]) - .01 <= v[1] <= max(a[1], b[1]) + .01 and v != b)
+    dots = set()
+    for v in {p for ps in paths for p in ps[1:-1]}:
+        dirs = {unit(a, b) for ps in paths for a, b in zip(ps, ps[1:]) if on(v, a, b)}
+        if len(dirs) > 1: dots.add(v)
+    return dots
+
+svg_body, labels, drawn, groups = [], [], set(), {}
 for e in E:
     label, start, end, pk, ck, way, lab = e
     pts, d0, d1 = route(e)
@@ -194,19 +206,20 @@ for e in E:
         svg_body.append(marker(pts[0], d0, pk))
         drawn.add((pts[0], pk))
     svg_body.append(marker(pts[-1], d1, ck))
+    groups.setdefault(pts[0], []).append(pts)
     # label on the longest horizontal segment (corridor routes: their corridor run)
     hs = [(abs(b[0] - a[0]), a, b) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < 0.1]
     if lab == 'corr':
-        a, b = pts[1], pts[2]
+        _, a, b = max(hs)
         lx, ly, anchor = b[0] - 8, a[1] - 4, 'end'
     elif lab == 'vert':
         a, b = pts[1], pts[2]
         right = a[0] > pts[0][0]
         lx, ly, anchor = a[0] + (6 if right else -6), (a[1] + b[1]) / 2 + 4, 'start' if right else 'end'
-    elif lab == 'end':
+    elif lab in ('end', 'end_below'):
         a, b = pts[-2], pts[-1]
         left = b[0] < a[0]
-        lx, ly, anchor = a[0] + (-6 if left else 6), a[1] - 5, 'end' if left else 'start'
+        lx, ly, anchor = a[0] + (-6 if left else 6), a[1] + (14 if lab == 'end_below' else -5), 'end' if left else 'start'
     else:                                                           # middle of the free run between the end symbols
         _, a, b = max(hs)
         sgn = 1 if b[0] > a[0] else -1
@@ -214,6 +227,10 @@ for e in E:
         x1_ = b[0] - sgn * (30 if b == pts[-1] else 0)
         lx, ly, anchor = (x0 + x1_) / 2, a[1] + (14 if lab == 'below' else -5), 'middle'
     labels.append((lx, ly, anchor, label))
+
+for paths in groups.values():
+    for x, y in split_points(paths):
+        svg_body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3" fill="{LINE}" stroke="none"/>')
 
 # ---- tables ------------------------------------------------------------------
 tables = []
@@ -254,7 +271,7 @@ for i, (k, txt) in enumerate(items):
 yy = HEAD + 16 + 26 * len(items)
 leg.append(f'<text x="14" y="{yy + 4}" font-size="{FS}" fill="{TEXT}"><tspan font-weight="700" text-decoration="underline">id</tspan>'
            f' / <tspan font-weight="700">bold</tspan><tspan x="86">primary key / foreign key</tspan></text>')
-leg.append(f'<text x="14" y="{yy + 30}" font-size="{FS}" fill="{TEXT}">Lines<tspan x="86">end at the FK column on the many side</tspan></text>')
+leg.append(f'<text x="14" y="{yy + 30}" font-size="{FS}" fill="{TEXT}">Lines<tspan x="86">run from the PK row to the FK row</tspan></text>')
 leg.append(f'<g stroke="{LINE}" stroke-width="1.3"><line x1="28" y1="{yy + 46}" x2="28" y2="{yy + 66}"/><line x1="28" y1="{yy + 56}" x2="70" y2="{yy + 56}"/></g>'
            f'<circle cx="28" cy="{yy + 56}" r="3" fill="{LINE}"/>')
 leg.append(f'<text x="86" y="{yy + 60}" font-size="{FS}" fill="{TEXT}">branch point (lines share one end)</text>')
