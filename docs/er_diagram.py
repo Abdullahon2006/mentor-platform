@@ -111,6 +111,7 @@ G['skills']['y'] = B('mentor_availability') + 40
 low = max(B(n) for n in T if n not in LEFT) + 40                    # bottom corridor
 CORR = [low + LANE * k for k in range(5)]
 uw = G['users']['w']
+TRUNK = uw - 60                                                     # x offset of the shared trunk under users
 lane_s = xl - STUB                                                  # left of every left-column table
 lane_l = xl + wl + STUB + 4
 lane_g1 = R('users') + 44
@@ -129,19 +130,19 @@ E = [
  ('defines (mentee)', ('users', 'R', 9), ('mentorship_goals', 'L', 'mentee_id'), 'one', 'zero_many', [('X', lane_g1)], None),
  ('targets', ('mentorship_goals', 'R', 0), ('mentorship_applications', 'R', 'goal_id'), 'zero_one', 'zero_many', [('X', lane_g2)], 'end'),
  ('becomes (if ACCEPTED)', ('mentorship_applications', 'R', 0), ('mentorship_relations', 'L', 'application_id'), 'one', 'zero_one', [], None),
- ('mentee in', ('users', 'B', uw - 30), ('mentorship_relations', 'L', 'mentee_id'), 'one', 'zero_many',
+ ('mentee in', ('users', 'B', TRUNK), ('mentorship_relations', 'L', 'mentee_id'), 'one', 'zero_many',
      [('Y', CORR[0]), ('X', lane_g2 + LANE)], 'corr'),
- ('mentor in', ('users', 'B', uw - 30 - LANE), ('mentorship_relations', 'L', 'mentor_id'), 'one', 'zero_many',
+ ('mentor in', ('users', 'B', TRUNK), ('mentorship_relations', 'L', 'mentor_id'), 'one', 'zero_many',
      [('Y', CORR[1]), ('X', lane_g2 + 2 * LANE)], 'corr'),
  ('schedules', ('mentorship_relations', 'R', 0), ('meetings', 'L', 'relation_id'), 'one', 'zero_many', [], None),
  ('evaluated by', ('mentorship_relations', 'B', G['mentorship_relations']['w'] - 40), ('reviews_and_ratings', 'L', 'relation_id'),
      'one', 'zero_many', [], 'end'),
- ('writes (reviewer)', ('users', 'B', uw - 30 - 2 * LANE), ('reviews_and_ratings', 'L', 'reviewer_id'), 'one', 'zero_many',
+ ('writes (reviewer)', ('users', 'B', TRUNK), ('reviews_and_ratings', 'L', 'reviewer_id'), 'one', 'zero_many',
      [('Y', CORR[2]), ('X', lane_g3)], 'corr'),
- ('receives (reviewee)', ('users', 'B', uw - 30 - 3 * LANE), ('reviews_and_ratings', 'L', 'reviewee_id'), 'one', 'zero_many',
+ ('receives (reviewee)', ('users', 'B', TRUNK), ('reviews_and_ratings', 'L', 'reviewee_id'), 'one', 'zero_many',
      [('Y', CORR[3]), ('X', lane_g3 + LANE)], 'corr'),
  ('documented by', ('meetings', 'R', 0), ('meeting_notes', 'R', 'meeting_id'), 'one', 'zero_many', [('X', lane_r)], 'vert'),
- ('writes (author)', ('users', 'B', uw - 30 - 4 * LANE), ('meeting_notes', 'R', 'author_id'), 'one', 'zero_many',
+ ('writes (author)', ('users', 'B', TRUNK), ('meeting_notes', 'R', 'author_id'), 'one', 'zero_many',
      [('Y', CORR[4]), ('X', lane_r + LANE)], 'corr'),
 ]
 
@@ -181,13 +182,17 @@ def marker(p, d, kind):
         seg(at(0, -8), at(15)); seg(at(0, 8), at(15)); circ(at(22))
     return ''.join(s)
 
-svg_body, labels = [], []
+svg_body, labels, drawn = [], [], set()
+for k in range(4):                                                  # branch points on the users trunk
+    svg_body.append(f'<circle cx="{L("users") + TRUNK:.1f}" cy="{CORR[k]:.1f}" r="3" fill="{LINE}" stroke="none"/>')
 for e in E:
     label, start, end, pk, ck, way, lab = e
     pts, d0, d1 = route(e)
     path = 'M' + ' L'.join(f'{x:.1f},{y:.1f}' for x, y in pts)
     svg_body.append(f'<path d="{path}" fill="none"/>')
-    svg_body.append(marker(pts[0], d0, pk))
+    if (pts[0], pk) not in drawn:
+        svg_body.append(marker(pts[0], d0, pk))
+        drawn.add((pts[0], pk))
     svg_body.append(marker(pts[-1], d1, ck))
     # label on the longest horizontal segment (corridor routes: their corridor run)
     hs = [(abs(b[0] - a[0]), a, b) for a, b in zip(pts, pts[1:]) if abs(a[1] - b[1]) < 0.1]
@@ -237,7 +242,7 @@ for n, cols in T.items():
 lx0, ly0 = xl + wl - 340, B('skills') + 40
 items = [('one', 'exactly one (mandatory)'), ('zero_one', 'zero or one (optional)'),
          ('zero_many', 'zero or many (optional)')]
-lw, lh = 340, HEAD + 26 * (len(items) + 2) + 8
+lw, lh = 340, HEAD + 26 * (len(items) + 3) + 8
 leg = [f'<g transform="translate({lx0},{ly0})">',
        f'<rect width="{lw}" height="{lh}" fill="#fff" stroke="{BORDER}"/>',
        f'<rect width="{lw}" height="{HEAD}" fill="{LINE}"/>',
@@ -250,6 +255,9 @@ yy = HEAD + 16 + 26 * len(items)
 leg.append(f'<text x="14" y="{yy + 4}" font-size="{FS}" fill="{TEXT}"><tspan font-weight="700" text-decoration="underline">id</tspan>'
            f' / <tspan font-weight="700">bold</tspan><tspan x="86">primary key / foreign key</tspan></text>')
 leg.append(f'<text x="14" y="{yy + 30}" font-size="{FS}" fill="{TEXT}">Lines<tspan x="86">end at the FK column on the many side</tspan></text>')
+leg.append(f'<g stroke="{LINE}" stroke-width="1.3"><line x1="28" y1="{yy + 46}" x2="28" y2="{yy + 66}"/><line x1="28" y1="{yy + 56}" x2="70" y2="{yy + 56}"/></g>'
+           f'<circle cx="28" cy="{yy + 56}" r="3" fill="{LINE}"/>')
+leg.append(f'<text x="86" y="{yy + 60}" font-size="{FS}" fill="{TEXT}">branch point (lines share one end)</text>')
 leg.append('</g>')
 
 # ---- assemble ------------------------------------------------------------------
