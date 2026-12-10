@@ -70,6 +70,24 @@ python3 seed_faker.py
 mysql -u root -p mentor_platform < sql/04_data_consistency_checks.sql   # every check should report 0 violations
 ```
 
+Insertion order: both scripts insert parents before children, so every foreign key already points at an existing row:
+
+| Step | Table | Depends on |
+|---|---|---|
+| 1 | `users` | – |
+| 2 | `skills` | – |
+| 3 | `user_skills` | users, skills |
+| 4 | `mentorship_goals` | users |
+| 5 | `mentorship_applications` | users, mentorship_goals |
+| 6 | `mentorship_relations` | mentorship_applications, users (only for ACCEPTED applications, at most 5 ACTIVE per mentor) |
+| 7 | `mentor_availability` | users |
+| 8 | `meetings` | mentorship_relations (inside the mentor's availability) |
+| 9 | `meeting_notes` | meetings, users |
+| 10 | `reviews_and_ratings` | mentorship_relations, users |
+| 11 | `notifications` | users |
+
+`seed_faker.py` adds availability right after skills and writes notifications as each event happens. That's still FK-safe, because those tables depend only on `users`.
+
 ### 5. Tests and Constraint Checks
 Tests run against the configured MySQL database and clean up the rows they create:
 ```bash

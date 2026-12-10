@@ -4,9 +4,9 @@
 -- Responsible member: Abdullokhon Valikhonov (150240942)
 --
 -- Each test runs inside a transaction that is rolled back, so no test
--- rows are left behind. Tests T1-T6 are EXPECTED to fail with the error
--- shown next to them; T7 is expected to succeed and shows the referential
--- action. Run with --force so the client continues after expected errors:
+-- rows are left behind. Tests T1-T6 and T8-T9 are EXPECTED to fail with
+-- the error shown next to them; T7 is expected to succeed and shows the
+-- referential action. Run with --force so the client continues after expected errors:
 --   mysql --force -u root -p mentor_platform < sql/05_constraint_tests_goals_applications.sql
 -- =====================================================================
 USE mentor_platform;
@@ -50,9 +50,41 @@ SELECT 'T7 before goal delete' AS step, id, goal_id FROM mentorship_applications
 DELETE FROM mentorship_goals WHERE id = @goal_id;
 SELECT 'T7 after goal delete' AS step, id, goal_id FROM mentorship_applications WHERE id = @app_id;
 
+-- T8  trg_relations_capacity_insert (M1 rule: max 5 ACTIVE mentees per mentor)
+--     Fill mentor 3 up to 5 active mentees, then try to accept one more.
+--     Expected: ERROR 1644 (45000) Mentor already has 5 active mentees
+SET @mentor = 3;
+SET @need = 5 - (SELECT COUNT(*) FROM mentorship_relations r
+                 JOIN mentorship_applications a ON a.id = r.application_id
+                 WHERE a.mentor_id = @mentor AND r.status = 'ACTIVE');
+INSERT INTO mentorship_applications (mentee_id, mentor_id, message, status)
+SELECT u.id, @mentor, 'Temporary application for T8', 'ACCEPTED'
+  FROM users u WHERE u.role = 'MENTEE' ORDER BY u.id LIMIT 7;
+CREATE TEMPORARY TABLE t8_apps AS
+SELECT id, mentee_id, mentor_id, ROW_NUMBER() OVER (ORDER BY id) AS rn
+  FROM mentorship_applications WHERE message = 'Temporary application for T8';
+INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date, status)
+SELECT id, mentee_id, mentor_id, CURDATE(), 'ACTIVE' FROM t8_apps WHERE rn <= @need;
+SELECT 'T8 active mentees of mentor 3' AS step, COUNT(*) AS active
+  FROM mentorship_relations r JOIN mentorship_applications a ON a.id = r.application_id
+ WHERE a.mentor_id = @mentor AND r.status = 'ACTIVE';
+INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date, status)
+SELECT id, mentee_id, mentor_id, CURDATE(), 'ACTIVE' FROM t8_apps WHERE rn = @need + 1;
+
+-- T9  trg_relations_capacity_update: resuming a PAUSED mentorship is blocked
+--     while the mentor is full.
+--     Expected: ERROR 1644 (45000) Mentor already has 5 active mentees
+INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date, status)
+SELECT id, mentee_id, mentor_id, CURDATE(), 'PAUSED' FROM t8_apps WHERE rn = @need + 2;
+UPDATE mentorship_relations SET status = 'ACTIVE'
+ WHERE application_id = (SELECT id FROM t8_apps WHERE rn = @need + 2);
+DROP TEMPORARY TABLE t8_apps;
+
 ROLLBACK;
 
 -- Confirms nothing from the tests was kept
 SELECT 'leftover test rows' AS check_name,
        (SELECT COUNT(*) FROM mentorship_goals WHERE title LIKE '%T7%' OR title LIKE 'Bad status%')
-     + (SELECT COUNT(*) FROM mentorship_applications WHERE message LIKE 'Temporary application%') AS row_count;
+     + (SELECT COUNT(*) FROM mentorship_applications WHERE message LIKE 'Temporary application%')
+     + (SELECT COUNT(*) FROM mentorship_relations r JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE a.message LIKE 'Temporary application%') AS row_count;
