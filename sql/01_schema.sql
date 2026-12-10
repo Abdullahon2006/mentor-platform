@@ -185,6 +185,9 @@ CREATE TABLE meetings (
     CONSTRAINT fk_meetings_relation FOREIGN KEY (relation_id)
         REFERENCES mentorship_relations (id) ON DELETE CASCADE,
     CONSTRAINT chk_meeting_times CHECK (scheduled_end > scheduled_start),
+    -- FR-13: a cancelled meeting must say why it was cancelled
+    CONSTRAINT chk_cancel_reason CHECK (status <> 'CANCELLED'
+        OR (cancellation_reason IS NOT NULL AND TRIM(cancellation_reason) <> '')),
     INDEX idx_meetings_relation_status (relation_id, status),
     INDEX idx_meetings_schedule (scheduled_start)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -229,3 +232,196 @@ CREATE TABLE meeting_notes (
         REFERENCES users (id) ON DELETE CASCADE,
     INDEX idx_notes_meeting (meeting_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =====================================================================
+-- Triggers: business rules from Milestone 1 enforced by the DBMS itself
+-- (the Flask routes check the same rules first and show a friendly message;
+--  these triggers are the last line of defence for any other writer).
+-- Add new triggers to this block. DELIMITER is needed for the mysql client.
+-- =====================================================================
+DELIMITER $$
+
+-- M1 rule: a mentor can have at most 5 ACTIVE mentees.
+-- The mentor is read from the application (application_id), so the rule
+-- does not depend on mentorship_relations.mentor_id.
+CREATE TRIGGER trg_relations_capacity_insert
+BEFORE INSERT ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    DECLARE v_active INT;
+    IF NEW.status = 'ACTIVE' THEN
+        SELECT mentor_id INTO v_mentor
+          FROM mentorship_applications WHERE id = NEW.application_id;
+        SELECT COUNT(*) INTO v_active
+          FROM mentorship_relations r
+          JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE a.mentor_id = v_mentor AND r.status = 'ACTIVE';
+        IF v_active >= 5 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has 5 active mentees';
+        END IF;
+    END IF;
+END$$
+
+CREATE TRIGGER trg_relations_capacity_update
+BEFORE UPDATE ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    DECLARE v_active INT;
+    IF NEW.status = 'ACTIVE'
+       AND (OLD.status <> 'ACTIVE' OR NEW.application_id <> OLD.application_id) THEN
+        SELECT mentor_id INTO v_mentor
+          FROM mentorship_applications WHERE id = NEW.application_id;
+        SELECT COUNT(*) INTO v_active
+          FROM mentorship_relations r
+          JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE a.mentor_id = v_mentor AND r.status = 'ACTIVE' AND r.id <> OLD.id;
+        IF v_active >= 5 THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has 5 active mentees';
+        END IF;
+    END IF;
+END$$
+
+-- FR-12: a mentor cannot be in two meetings at the same time (check C8), and a
+-- meeting must fit inside one of the mentor's ACTIVE weekly availability
+-- windows (check C9). CANCELLED meetings do not block a slot. The mentor is
+-- read from the relation; if the relation does not exist the checks are
+-- skipped so that fk_meetings_relation reports the error instead.
+CREATE TRIGGER trg_meetings_rules_insert
+BEFORE INSERT ON meetings
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    SELECT mentor_id INTO v_mentor
+      FROM mentorship_relations WHERE id = NEW.relation_id;
+    IF v_mentor IS NOT NULL THEN
+        IF NEW.status <> 'CANCELLED' AND EXISTS (
+            SELECT 1 FROM meetings m
+              JOIN mentorship_relations r ON r.id = m.relation_id
+             WHERE r.mentor_id = v_mentor AND m.status <> 'CANCELLED'
+               AND m.scheduled_start < NEW.scheduled_end
+               AND NEW.scheduled_start < m.scheduled_end) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has a meeting at this time';
+        END IF;
+        IF NOT EXISTS (
+            SELECT 1 FROM mentor_availability w
+             WHERE w.mentor_id = v_mentor AND w.is_active = TRUE
+               AND w.day_of_week = WEEKDAY(NEW.scheduled_start)
+               AND DATE(NEW.scheduled_end) = DATE(NEW.scheduled_start)
+               AND TIME(NEW.scheduled_start) >= w.start_time
+               AND TIME(NEW.scheduled_end) <= w.end_time) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Meeting is outside the mentor''s active availability';
+        END IF;
+    END IF;
+END$$
+
+-- Same rules on UPDATE, but only when the time or the relation changes (or a
+-- cancelled meeting is brought back), so a plain status change such as
+-- SCHEDULED -> COMPLETED on an old meeting is never blocked.
+CREATE TRIGGER trg_meetings_rules_update
+BEFORE UPDATE ON meetings
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentor INT;
+    DECLARE v_moved BOOLEAN;
+    SET v_moved = NEW.scheduled_start <> OLD.scheduled_start
+               OR NEW.scheduled_end <> OLD.scheduled_end
+               OR NEW.relation_id <> OLD.relation_id;
+    SELECT mentor_id INTO v_mentor
+      FROM mentorship_relations WHERE id = NEW.relation_id;
+    IF v_mentor IS NOT NULL THEN
+        IF NEW.status <> 'CANCELLED' AND (v_moved OR OLD.status = 'CANCELLED') AND EXISTS (
+            SELECT 1 FROM meetings m
+              JOIN mentorship_relations r ON r.id = m.relation_id
+             WHERE r.mentor_id = v_mentor AND m.status <> 'CANCELLED'
+               AND m.id <> OLD.id
+               AND m.scheduled_start < NEW.scheduled_end
+               AND NEW.scheduled_start < m.scheduled_end) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Mentor already has a meeting at this time';
+        END IF;
+        IF v_moved AND NOT EXISTS (
+            SELECT 1 FROM mentor_availability w
+             WHERE w.mentor_id = v_mentor AND w.is_active = TRUE
+               AND w.day_of_week = WEEKDAY(NEW.scheduled_start)
+               AND DATE(NEW.scheduled_end) = DATE(NEW.scheduled_start)
+               AND TIME(NEW.scheduled_start) >= w.start_time
+               AND TIME(NEW.scheduled_end) <= w.end_time) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Meeting is outside the mentor''s active availability';
+        END IF;
+    END IF;
+END$$
+
+-- FR-15: a review is written by one party of the mentorship about the other
+-- (mentee -> mentor or mentor -> mentee): nobody outside the mentorship can
+-- write one and nobody can review themselves (check C11). If the relation does
+-- not exist, fk_reviews_relation reports the error instead.
+CREATE TRIGGER trg_reviews_participants_insert
+BEFORE INSERT ON reviews_and_ratings
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM mentorship_relations WHERE id = NEW.relation_id)
+       AND NOT EXISTS (
+        SELECT 1 FROM mentorship_relations r
+         WHERE r.id = NEW.relation_id
+           AND ((NEW.reviewer_id = r.mentee_id AND NEW.reviewee_id = r.mentor_id)
+             OR (NEW.reviewer_id = r.mentor_id AND NEW.reviewee_id = r.mentee_id))) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Reviewer and reviewee must be the two parties of the mentorship';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_reviews_participants_update
+BEFORE UPDATE ON reviews_and_ratings
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM mentorship_relations WHERE id = NEW.relation_id)
+       AND NOT EXISTS (
+        SELECT 1 FROM mentorship_relations r
+         WHERE r.id = NEW.relation_id
+           AND ((NEW.reviewer_id = r.mentee_id AND NEW.reviewee_id = r.mentor_id)
+             OR (NEW.reviewer_id = r.mentor_id AND NEW.reviewee_id = r.mentee_id))) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Reviewer and reviewee must be the two parties of the mentorship';
+    END IF;
+END$$
+
+-- FR-14: a meeting note is written by the mentee or the mentor of the
+-- meeting's mentorship (check C12).
+CREATE TRIGGER trg_notes_author_insert
+BEFORE INSERT ON meeting_notes
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM meetings WHERE id = NEW.meeting_id)
+       AND NOT EXISTS (
+        SELECT 1 FROM meetings m
+          JOIN mentorship_relations r ON r.id = m.relation_id
+         WHERE m.id = NEW.meeting_id
+           AND NEW.author_id IN (r.mentee_id, r.mentor_id)) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Note author must be the mentee or mentor of the meeting';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_notes_author_update
+BEFORE UPDATE ON meeting_notes
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM meetings WHERE id = NEW.meeting_id)
+       AND NOT EXISTS (
+        SELECT 1 FROM meetings m
+          JOIN mentorship_relations r ON r.id = m.relation_id
+         WHERE m.id = NEW.meeting_id
+           AND NEW.author_id IN (r.mentee_id, r.mentor_id)) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Note author must be the mentee or mentor of the meeting';
+    END IF;
+END$$
+
+DELIMITER ;

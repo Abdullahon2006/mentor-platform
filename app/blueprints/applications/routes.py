@@ -6,6 +6,48 @@ from app.auth_util import login_required, role_required, get_current_user
 
 MENTOR_CAPACITY = 5
 
+# CQ-03: Mentee Goal Progress & Activity Correlation (Abdullokhon Valikhonov).
+# Kept as a module constant so both routes and tests run the exact same query.
+CQ03_GOAL_PROGRESS_SQL = """
+    SELECT
+        g.id AS goal_id,
+        g.title AS goal_title,
+        g.status AS goal_status,
+        g.target_completion_date,
+        DATEDIFF(g.target_completion_date, CURRENT_DATE) AS days_until_target,
+        COALESCE(CONCAT(mentor.first_name, ' ', mentor.last_name), 'No Mentor Yet') AS assigned_mentor,
+        COUNT(DISTINCT mt.id) AS total_completed_sessions,
+        MAX(mt.scheduled_start) AS latest_session_date
+    FROM mentorship_goals g
+    LEFT JOIN mentorship_applications ma ON g.id = ma.goal_id AND ma.status = 'ACCEPTED'
+    LEFT JOIN mentorship_relations mr ON ma.id = mr.application_id
+    LEFT JOIN users mentor ON mr.mentor_id = mentor.id
+    LEFT JOIN meetings mt ON mr.id = mt.relation_id AND mt.status = 'COMPLETED'
+    WHERE g.mentee_id = %s
+    GROUP BY g.id, g.title, g.status, g.target_completion_date, mentor.first_name, mentor.last_name
+    ORDER BY g.target_completion_date ASC
+"""
+
+
+def _parse_int(raw):
+    """Returns a positive integer, or None if invalid."""
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return None
+    return value if value > 0 else None
+
+
+def _parse_iso_date(raw):
+    """Parses optional YYYY-MM-DD string, returning (date_or_None, is_valid)."""
+    text = (raw or '').strip()
+    if not text:
+        return None, True
+    try:
+        return date.fromisoformat(text), True
+    except ValueError:
+        return None, False
+
 @applications_bp.route('/mentors')
 def browse_mentors():
     """Mentees and visitors can search & filter mentors by skill, keyword, or rating.
@@ -163,10 +205,12 @@ def manage_goals():
         if action == 'create':
             title = request.form.get('title', '').strip()
             description = request.form.get('description', '').strip()
-            target_date = request.form.get('target_date') or None
+            target_date, valid_date = _parse_iso_date(request.form.get('target_date'))
 
             if not title:
                 flash("Goal title is required.", "danger")
+            elif not valid_date:
+                flash("Invalid target completion date. Use YYYY-MM-DD format.", "danger")
             else:
                 insert_sql = """
                     INSERT INTO mentorship_goals (mentee_id, title, description, target_completion_date)
@@ -176,13 +220,17 @@ def manage_goals():
                 flash("Goal created successfully!", "success")
 
         elif action == 'edit':
-            goal_id = request.form.get('goal_id')
+            goal_id = _parse_int(request.form.get('goal_id'))
             title = request.form.get('title', '').strip()
             description = request.form.get('description', '').strip()
-            target_date = request.form.get('target_date') or None
+            target_date, valid_date = _parse_iso_date(request.form.get('target_date'))
 
-            if not title:
+            if not goal_id:
+                flash("Invalid goal selected.", "danger")
+            elif not title:
                 flash("Goal title is required.", "danger")
+            elif not valid_date:
+                flash("Invalid target completion date. Use YYYY-MM-DD format.", "danger")
             else:
                 update_sql = """
                     UPDATE mentorship_goals 
@@ -196,18 +244,23 @@ def manage_goals():
                     flash("Goal not found or no changes made.", "info")
 
         elif action == 'update_status':
-            goal_id = request.form.get('goal_id')
+            goal_id = _parse_int(request.form.get('goal_id'))
             new_status = request.form.get('status')
-            if new_status in ('ACTIVE', 'ACHIEVED', 'ABANDONED'):
+            if goal_id and new_status in ('ACTIVE', 'ACHIEVED', 'ABANDONED'):
                 update_sql = "UPDATE mentorship_goals SET status = %s WHERE id = %s AND mentee_id = %s"
-                execute_query(update_sql, (new_status, goal_id, user_id))
-                flash("Goal status updated.", "info")
+                _, changed = execute_query(update_sql, (new_status, goal_id, user_id))
+                flash("Goal status updated." if changed else "Goal not found or unauthorized.", "info" if changed else "warning")
+            else:
+                flash("Invalid goal or status.", "danger")
 
         elif action == 'delete':
-            goal_id = request.form.get('goal_id')
-            delete_sql = "DELETE FROM mentorship_goals WHERE id = %s AND mentee_id = %s"
-            execute_query(delete_sql, (goal_id, user_id))
-            flash("Goal removed.", "info")
+            goal_id = _parse_int(request.form.get('goal_id'))
+            if not goal_id:
+                flash("Invalid goal selected.", "danger")
+            else:
+                delete_sql = "DELETE FROM mentorship_goals WHERE id = %s AND mentee_id = %s"
+                _, changed = execute_query(delete_sql, (goal_id, user_id))
+                flash("Goal removed." if changed else "Goal not found or unauthorized.", "info" if changed else "warning")
 
         return redirect(url_for('applications.manage_goals'))
 
@@ -251,8 +304,36 @@ def apply_to_mentor(mentor_id):
         flash("Invalid mentor.", "danger")
         return redirect(url_for('applications.browse_mentors'))
 
+    # Enforce C3: at most one PENDING or ACCEPTED application per mentee-mentor pair
+    existing_app = fetch_one(
+        """
+        SELECT id, status FROM mentorship_applications
+        WHERE mentee_id = %s AND mentor_id = %s AND status IN ('PENDING', 'ACCEPTED')
+        ORDER BY created_at DESC LIMIT 1
+        """,
+        (mentee_id, mentor_id)
+    )
+    if existing_app:
+        flash(f"You already have a {existing_app['status']} application with this mentor.", "warning")
+        return redirect(url_for('applications.list_applications'))
+
     if request.method == 'POST':
-        goal_id = request.form.get('goal_id') or None
+        raw_goal_id = (request.form.get('goal_id') or '').strip()
+        goal_id = None
+        if raw_goal_id:
+            goal_id = _parse_int(raw_goal_id)
+            if goal_id is None:
+                flash("Invalid goal selected.", "danger")
+                return redirect(url_for('applications.apply_to_mentor', mentor_id=mentor_id))
+            # Enforce C6: linked goal must belong to the applying mentee
+            owned_goal = fetch_one(
+                "SELECT id FROM mentorship_goals WHERE id = %s AND mentee_id = %s",
+                (goal_id, mentee_id)
+            )
+            if not owned_goal:
+                flash("Selected goal does not belong to your account.", "danger")
+                return redirect(url_for('applications.apply_to_mentor', mentor_id=mentor_id))
+
         message = request.form.get('message', '').strip()
 
         if not message:
@@ -429,10 +510,13 @@ def withdraw_application(app_id):
         flash("Only pending applications can be withdrawn.", "warning")
         return redirect(url_for('applications.list_applications'))
 
-    execute_query(
-        "UPDATE mentorship_applications SET status = 'WITHDRAWN', decided_at = NOW() WHERE id = %s",
-        (app_id,)
+    _, changed = execute_query(
+        "UPDATE mentorship_applications SET status = 'WITHDRAWN', decided_at = NOW() WHERE id = %s AND mentee_id = %s AND status = 'PENDING'",
+        (app_id, mentee_id)
     )
+    if not changed:
+        flash("Only pending applications can be withdrawn.", "warning")
+        return redirect(url_for('applications.list_applications'))
 
     notif_msg = f"{user['first_name']} {user['last_name']} withdrew their mentorship application."
     execute_query(

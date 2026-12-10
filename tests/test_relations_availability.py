@@ -15,7 +15,7 @@ import pytest
 
 from app import create_app
 from app.db import execute_query, fetch_all, fetch_one
-from app.blueprints.schedule.routes import CQ04_UTILIZATION_SQL, _to_time
+from app.blueprints.schedule.routes import CQ04_UTILIZATION_SQL, _to_datetime, _to_time
 
 MARK = '[pytest-relations]'
 PASSWORD = 'password123'
@@ -91,12 +91,52 @@ def get_relation(app, relation_id):
         return fetch_one("SELECT * FROM mentorship_relations WHERE id = %s", (relation_id,))
 
 
-def add_meeting(app, relation_id, start, hours=1, status='SCHEDULED'):
-    start = start.replace(microsecond=0)
+def free_slot(app, relation_id, earliest, hours=1, latest=None, allow_overlap=False):
+    """
+    First start time >= earliest (and < latest) where a meeting of `hours` fits inside one of
+    the mentor's ACTIVE availability windows without overlapping another non-cancelled meeting
+    of that mentor. The trg_meetings_rules_insert trigger rejects any other time, so test rows
+    must be placed like real bookings. A CANCELLED meeting may overlap (allow_overlap=True).
+    """
+    with app.app_context():
+        mentor_id = fetch_one("SELECT mentor_id FROM mentorship_relations WHERE id = %s", (relation_id,))['mentor_id']
+        windows = fetch_all(
+            "SELECT day_of_week, start_time, end_time FROM mentor_availability WHERE mentor_id = %s AND is_active = TRUE",
+            (mentor_id,)
+        )
+        busy = [(_to_datetime(r['scheduled_start']), _to_datetime(r['scheduled_end'])) for r in fetch_all(
+            "SELECT m.scheduled_start, m.scheduled_end FROM meetings m "
+            "JOIN mentorship_relations mr ON mr.id = m.relation_id "
+            "WHERE mr.mentor_id = %s AND m.status <> 'CANCELLED'", (mentor_id,)
+        )]
+    earliest = earliest.replace(second=0, microsecond=0)
+    length = timedelta(hours=hours)
+    last_day = (latest or earliest + timedelta(days=60)).date()
+    day = earliest.date()
+    while day <= last_day:
+        for w in sorted(windows, key=lambda w: _to_time(w['start_time'])):
+            if w['day_of_week'] != day.weekday():
+                continue
+            start = datetime.combine(day, _to_time(w['start_time']))
+            window_end = datetime.combine(day, _to_time(w['end_time']))
+            while start + length <= window_end:
+                free = allow_overlap or not any(s < start + length and start < e for s, e in busy)
+                if start >= earliest and (latest is None or start < latest) and free:
+                    return start
+                start += timedelta(minutes=30)
+        day += timedelta(days=1)
+    raise AssertionError(f"no free slot for relation {relation_id} from {earliest}")
+
+
+def add_meeting(app, relation_id, earliest, hours=1, status='SCHEDULED', latest=None):
+    """Inserts a meeting in the first free slot from `earliest` (see free_slot). Returns its id."""
+    start = free_slot(app, relation_id, earliest, hours, latest, allow_overlap=(status == 'CANCELLED'))
+    reason = 'Test cancellation' if status == 'CANCELLED' else None   # chk_cancel_reason
     with app.app_context():
         meeting_id, _ = execute_query(
-            "INSERT INTO meetings (relation_id, scheduled_start, scheduled_end, agenda, status) VALUES (%s, %s, %s, %s, %s)",
-            (relation_id, start, start + timedelta(hours=hours), MARK, status)
+            "INSERT INTO meetings (relation_id, scheduled_start, scheduled_end, agenda, status, cancellation_reason) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (relation_id, start, start + timedelta(hours=hours), MARK, status, reason)
         )
     return meeting_id
 
@@ -404,11 +444,14 @@ def test_cq04_counts_only_scheduled_meetings_of_the_next_7_days(app, ids):
         )
     relation = make_relation(app, ids['mentee'], ids['mentor'])
     now = datetime.now()
-    add_meeting(app, relation, now + timedelta(days=2), hours=1)                       # counts
-    add_meeting(app, relation, now + timedelta(days=3), hours=1.5)                     # counts
-    add_meeting(app, relation, now + timedelta(days=2), hours=3, status='CANCELLED')   # not scheduled
-    add_meeting(app, relation, now + timedelta(days=10), hours=2)                      # after 7 days
-    add_meeting(app, relation, now - timedelta(days=1), hours=2)                       # in the past
+    in_7_days = now + timedelta(days=7) - timedelta(hours=2)
+    add_meeting(app, relation, now + timedelta(hours=1), hours=1, latest=in_7_days)        # counts
+    add_meeting(app, relation, now + timedelta(hours=1), hours=1.5, latest=in_7_days)      # counts
+    add_meeting(app, relation, now + timedelta(hours=1), hours=2, status='CANCELLED',
+                latest=in_7_days)                                                          # not scheduled
+    add_meeting(app, relation, now + timedelta(days=8), hours=2)                           # after 7 days
+    add_meeting(app, relation, now - timedelta(days=14), hours=2,
+                latest=now - timedelta(hours=3))                                           # in the past
 
     after = cq04_row(app, ids['mentor'])
     assert after['active_windows'] == before['active_windows'] + 1           # the inactive window is ignored
