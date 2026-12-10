@@ -89,6 +89,31 @@ def login(app, email):
     return client
 
 
+def _free_past_slot(mentor_id):
+    """Latest past one-hour slot inside one of the mentor's active windows with no other
+    non-cancelled meeting of the mentor (call inside an app context)."""
+    windows = fetch_all(
+        "SELECT day_of_week, start_time, end_time FROM mentor_availability WHERE mentor_id = %s AND is_active = TRUE",
+        (mentor_id,)
+    )
+    busy = [(_to_datetime(r['scheduled_start']), _to_datetime(r['scheduled_end'])) for r in fetch_all(
+        "SELECT m.scheduled_start, m.scheduled_end FROM meetings m "
+        "JOIN mentorship_relations mr ON mr.id = m.relation_id "
+        "WHERE mr.mentor_id = %s AND m.status <> 'CANCELLED'", (mentor_id,)
+    )]
+    day = date.today() - timedelta(days=1)
+    for _ in range(120):
+        for w in windows:
+            if w['day_of_week'] == day.weekday():
+                start = datetime.combine(day, _to_time(w['start_time']))
+                end = start + timedelta(hours=1)
+                if end <= datetime.combine(day, _to_time(w['end_time'])) and \
+                        not any(s < end and start < e for s, e in busy):
+                    return start
+        day -= timedelta(days=1)
+    raise AssertionError("no free past slot for the mentor")
+
+
 def free_slots(client, relation_id):
     html = client.get(f'/relations/{relation_id}/meetings/book').get_data(as_text=True)
     return re.findall(r'<option value="(\d+\|\d{4}-\d{2}-\d{2})"\s*>', html)
@@ -420,10 +445,13 @@ def test_cq05_extra_meeting_does_not_inflate_other_metrics(app, ids):
     """Regression test for the fan-out bug: one more meeting must change ONLY the meeting count."""
     before = _leaderboard(app)[ids['mentor']]
     with app.app_context():
+        # a past one-hour slot inside the mentor's availability that no other meeting uses
+        # (the trg_meetings_rules_insert trigger rejects any other time)
+        start = _free_past_slot(ids['mentor'])
         execute_query(
             "INSERT INTO meetings (relation_id, scheduled_start, scheduled_end, agenda, status) "
             "VALUES (%s, %s, %s, %s, 'COMPLETED')",
-            (ids['relation'], datetime(2026, 10, 10, 17), datetime(2026, 10, 10, 18), MARK)
+            (ids['relation'], start, start + timedelta(hours=1), MARK)
         )
     after = _leaderboard(app)[ids['mentor']]
     assert after['total_meetings_held'] == before['total_meetings_held'] + 1
@@ -436,3 +464,56 @@ def test_leaderboard_page_is_public(app):
     response = app.test_client().get('/leaderboard')
     assert response.status_code == 200
     assert b'CQ-05' in response.data
+
+
+# ---------------------------------------------------------------------
+# Rules enforced by MySQL itself (CHECK + triggers in sql/01_schema.sql):
+# even a write that skips the Flask routes is rejected.
+# ---------------------------------------------------------------------
+
+def _insert_meeting(relation_id, start, hours=1, status='SCHEDULED', reason=None):
+    return execute_query(
+        "INSERT INTO meetings (relation_id, scheduled_start, scheduled_end, agenda, status, cancellation_reason) "
+        "VALUES (%s, %s, %s, %s, %s, %s)",
+        (relation_id, start, start + timedelta(hours=hours), MARK, status, reason)
+    )[0]
+
+
+def test_db_rejects_cancelled_meeting_without_reason(app, ids):
+    with app.app_context():
+        start = _free_past_slot(ids['mentor'])
+        for reason in (None, '   '):
+            with pytest.raises(Exception, match='chk_cancel_reason'):
+                _insert_meeting(ids['relation'], start, status='CANCELLED', reason=reason)
+        _insert_meeting(ids['relation'], start, status='CANCELLED', reason='Exam week')   # with a reason it is fine
+
+
+def test_db_rejects_overlapping_meeting_and_meeting_outside_availability(app, ids):
+    with app.app_context():
+        start = _free_past_slot(ids['mentor'])
+        _insert_meeting(ids['relation'], start)                                  # a valid slot is accepted
+        with pytest.raises(Exception, match='already has a meeting at this time'):
+            _insert_meeting(ids['relation'], start + timedelta(minutes=30))
+        day_off = next(d for d in range(7) if not fetch_one(
+            "SELECT id FROM mentor_availability WHERE mentor_id = %s AND day_of_week = %s AND is_active = TRUE",
+            (ids['mentor'], d)))
+        off_start = datetime.combine(start.date() + timedelta(days=(day_off - start.weekday()) % 7), start.time())
+        with pytest.raises(Exception, match='outside the mentor'):
+            _insert_meeting(ids['relation'], off_start)
+
+
+def test_db_rejects_review_and_note_by_someone_outside_the_mentorship(app, ids):
+    with app.app_context():
+        outsider = fetch_one("SELECT id FROM users WHERE email = %s", (OUTSIDER,))['id']
+        meeting = fetch_one("SELECT id FROM meetings WHERE relation_id = %s LIMIT 1", (ids['relation'],))['id']
+        with pytest.raises(Exception, match='two parties of the mentorship'):
+            execute_query(
+                "INSERT INTO reviews_and_ratings (relation_id, reviewer_id, reviewee_id, rating, review_text) "
+                "VALUES (%s, %s, %s, 1, %s)", (ids['relation'], outsider, ids['mentor'], MARK))
+        with pytest.raises(Exception, match='two parties of the mentorship'):
+            execute_query(
+                "INSERT INTO reviews_and_ratings (relation_id, reviewer_id, reviewee_id, rating, review_text) "
+                "VALUES (%s, %s, %s, 5, %s)", (ids['relation'], ids['mentor'], ids['mentor'], MARK))
+        with pytest.raises(Exception, match='mentee or mentor of the meeting'):
+            execute_query("INSERT INTO meeting_notes (meeting_id, author_id, summary) VALUES (%s, %s, %s)",
+                          (meeting, outsider, MARK))

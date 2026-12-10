@@ -245,13 +245,14 @@ def _active_windows(mentor_id):
 
 
 def _mentor_has_overlap(mentor_id, start_dt, end_dt):
-    """True if the mentor already has a SCHEDULED meeting overlapping [start_dt, end_dt)."""
+    """True if the mentor already has a meeting (any status except CANCELLED) overlapping [start_dt, end_dt).
+    Same rule as the trg_meetings_rules_insert trigger, checked here first for a friendly message."""
     overlap_sql = """
         SELECT m.id
         FROM meetings m
         JOIN mentorship_relations mr ON m.relation_id = mr.id
         WHERE mr.mentor_id = %s
-          AND m.status = 'SCHEDULED'
+          AND m.status <> 'CANCELLED'
           AND m.scheduled_start < %s
           AND m.scheduled_end > %s
     """
@@ -272,7 +273,7 @@ def _upcoming_slots(mentor_id, windows):
         SELECT m.scheduled_start, m.scheduled_end
         FROM meetings m
         JOIN mentorship_relations mr ON m.relation_id = mr.id
-        WHERE mr.mentor_id = %s AND m.status = 'SCHEDULED' AND m.scheduled_end > %s
+        WHERE mr.mentor_id = %s AND m.status <> 'CANCELLED' AND m.scheduled_end > %s
         """,
         (mentor_id, now)
     )
