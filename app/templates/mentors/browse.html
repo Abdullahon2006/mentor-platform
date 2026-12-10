@@ -14,14 +14,14 @@
     <div class="col-12">
         <div class="card p-3 shadow-sm border-0 bg-white">
             <form method="GET" action="{{ url_for('applications.browse_mentors') }}" class="row g-2 align-items-center">
-                <div class="col-md-5">
+                <div class="col-md-6">
                     <div class="input-group">
                         <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
                         <input type="text" class="form-control" name="q" placeholder="Search by name, title, or company..." value="{{ search_query }}">
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <select class="form-select" name="skill_id">
+                <div class="col-md-6">
+                    <select class="form-select" name="skill_id" aria-label="Specialized skill">
                         <option value="">-- Filter by Specialized Skill --</option>
                         {% for s in skills %}
                         <option value="{{ s.id }}" {% if selected_skill == s.id %}selected{% endif %}>
@@ -30,9 +30,29 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3 d-flex gap-2">
+                <div class="col-md-4">
+                    <select class="form-select" name="category" aria-label="Skill category">
+                        <option value="">-- Any Skill Category --</option>
+                        {% for c in categories %}
+                        <option value="{{ c.category }}" {% if selected_category == c.category %}selected{% endif %}>
+                            {{ c.category }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="min_proficiency" aria-label="Minimum proficiency">
+                        <option value="">-- Any Proficiency --</option>
+                        {% for level in proficiency_levels %}
+                        <option value="{{ level }}" {% if selected_proficiency == level %}selected{% endif %}>
+                            At least {{ level }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
-                    {% if search_query or selected_skill %}
+                    {% if search_query or selected_skill or selected_category or selected_proficiency %}
                     <a href="{{ url_for('applications.browse_mentors') }}" class="btn btn-outline-secondary">Reset</a>
                     {% endif %}
                 </div>
