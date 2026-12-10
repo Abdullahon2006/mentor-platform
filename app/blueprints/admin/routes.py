@@ -35,6 +35,11 @@ def change_user_role(user_id):
     """Admin endpoint to modify user role."""
     new_role = request.form.get('role')
     if new_role in ('MENTEE', 'MENTOR', 'ADMIN'):
+        current_user = get_current_user()
+        if current_user['id'] == user_id and new_role != 'ADMIN':
+            flash("You cannot demote your own active account.", "danger")
+            return redirect(url_for('admin.index'))
+
         execute_query("UPDATE users SET role = %s WHERE id = %s", (new_role, user_id))
         flash("User role updated successfully.", "success")
     return redirect(url_for('admin.index'))

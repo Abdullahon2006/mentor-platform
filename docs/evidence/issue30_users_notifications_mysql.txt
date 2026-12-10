@@ -1,0 +1,16 @@
+Issue #30: users and notifications constraint verification
+
+Environment: MySQL 8.0.46 in the official mysql:8.0 Docker image, bound to 127.0.0.1:3306.
+Script: sql/05_constraint_tests_users_notifications.sql
+Command: docker exec -i mentor-platform-issue30-db mysql --force -uroot < sql/05_constraint_tests_users_notifications.sql
+
+CLI output:
+ERROR 1062 (23000) at line 13: Duplicate entry '42c1e7e3-f4c0-11f1-9b9a-56097024e79d@example.test' for key 'users.email'
+ERROR 1265 (01000) at line 17: Data truncated for column 'role' at row 1
+notifications_before_delete
+1
+notifications_after_delete
+0
+ERROR 1452 (23000) at line 28: Cannot add or update a child row: a foreign key constraint fails (`mentor_platform`.`notifications`, CONSTRAINT `fk_notifications_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE)
+
+The duplicate email, invalid role, and missing parent rows were rejected. The user's notification was deleted by the ON DELETE CASCADE foreign key. The script rolls back its test transaction.

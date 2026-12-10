@@ -226,6 +226,10 @@ def edit_profile():
         organization = request.form.get('organization', '').strip()
         bio = request.form.get('bio', '').strip()
 
+        if not first_name or not last_name:
+            flash("First name and last name are required.", "danger")
+            return redirect(url_for('profile.edit_profile'))
+
         update_sql = """
             UPDATE users
             SET first_name = %s, last_name = %s, current_title = %s, organization = %s, bio = %s
