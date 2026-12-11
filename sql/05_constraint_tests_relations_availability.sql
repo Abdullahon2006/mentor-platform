@@ -4,8 +4,8 @@
 -- Responsible member: Gaffar Dulkadir (150210306)
 --
 -- Each test runs inside a transaction that is rolled back, so no test
--- rows are left behind. Tests T1-T7 are EXPECTED to fail with the error
--- shown next to them; T8 is expected to succeed and shows the CASCADE
+-- rows are left behind. Tests T1-T9 are EXPECTED to fail with the error
+-- shown next to them; T10 is expected to succeed and shows the CASCADE
 -- referential action. Run with --force so the client continues after
 -- expected errors:
 --   mysql --force -u root -p mentor_platform < sql/05_constraint_tests_relations_availability.sql
@@ -28,10 +28,14 @@ VALUES (1, 6, 2, CURRENT_DATE);
 INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date, status)
 VALUES (4, 9, 5, CURRENT_DATE, 'DONE');
 
--- T3  fk_relations_mentee: a mentorship must belong to an existing user
---     Expected: ERROR 1452 (23000) Cannot add or update a child row: a foreign key constraint fails (fk_relations_mentee)
+-- T3  trg_relations_parties_insert (M2 feedback #38): the mentee/mentor of a
+--     mentorship must be the mentee/mentor of its application. Application 4
+--     is mentee 9 -> mentor 5; mentee 6 is a real user but not on it.
+--     (fk_relations_mentee / fk_relations_mentor still exist, but this trigger
+--     runs first, so a wrong user id can no longer reach them.)
+--     Expected: ERROR 1644 (45000) Relation mentee/mentor must match its application
 INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date)
-VALUES (4, 999999, 5, CURRENT_DATE);
+VALUES (4, 6, 5, CURRENT_DATE);
 
 -- T4  chk_day_of_week: day_of_week must be between 0 (Monday) and 6 (Sunday)
 --     Expected: ERROR 3819 (HY000) Check constraint 'chk_day_of_week' is violated.
@@ -54,16 +58,26 @@ VALUES (999999, 1, '10:00:00', '11:00:00');
 --     Expected: ERROR 1451 (23000) Cannot delete or update a parent row: a foreign key constraint fails
 DELETE FROM users WHERE id = 2;
 
--- T8  ON DELETE CASCADE: deleting a mentorship removes its meetings, the
+-- T8  trg_relations_parties_update: the copied mentor of a mentorship cannot
+--     be changed away from its application (relation 1 is mentee 6 -> mentor 2)
+--     Expected: ERROR 1644 (45000) Relation mentee/mentor must match its application
+UPDATE mentorship_relations SET mentor_id = 3 WHERE id = 1;
+
+-- T9  trg_applications_parties_update: the mentee/mentor of an application that
+--     already has a mentorship cannot be changed (application 1 -> relation 1)
+--     Expected: ERROR 1644 (45000) Cannot change mentee/mentor of an application that has a mentorship
+UPDATE mentorship_applications SET mentor_id = 3 WHERE id = 1;
+
+-- T10 ON DELETE CASCADE: deleting a mentorship removes its meetings, the
 --     notes of those meetings and its reviews (relation 1)
 --     Expected: before -> counts above 0, after -> all counts 0
 SELECT COUNT(*) INTO @meetings_before FROM meetings WHERE relation_id = 1;
-SELECT 'T8 before relation delete' AS step,
+SELECT 'T10 before relation delete' AS step,
        (SELECT COUNT(*) FROM meetings WHERE relation_id = 1) AS meetings,
        (SELECT COUNT(*) FROM meeting_notes WHERE meeting_id IN (SELECT id FROM meetings WHERE relation_id = 1)) AS meeting_notes,
        (SELECT COUNT(*) FROM reviews_and_ratings WHERE relation_id = 1) AS reviews;
 DELETE FROM mentorship_relations WHERE id = 1;
-SELECT 'T8 after relation delete' AS step,
+SELECT 'T10 after relation delete' AS step,
        (SELECT COUNT(*) FROM meetings WHERE relation_id = 1) AS meetings,
        (SELECT COUNT(*) FROM meeting_notes WHERE meeting_id IN (SELECT id FROM meetings WHERE relation_id = 1)) AS meeting_notes,
        (SELECT COUNT(*) FROM reviews_and_ratings WHERE relation_id = 1) AS reviews;
@@ -80,4 +94,6 @@ SELECT 'relation 1 meetings are back',
 UNION ALL
 SELECT 'leftover test rows',
        (SELECT COUNT(*) FROM mentor_availability WHERE mentor_id = 999999 OR day_of_week > 6)
-     + (SELECT COUNT(*) FROM mentorship_relations WHERE mentee_id = 999999 OR status NOT IN ('ACTIVE', 'PAUSED', 'COMPLETED', 'TERMINATED'));
+     + (SELECT COUNT(*) FROM mentorship_relations WHERE application_id = 4 OR status NOT IN ('ACTIVE', 'PAUSED', 'COMPLETED', 'TERMINATED'))
+     + (SELECT COUNT(*) FROM mentorship_relations r JOIN mentorship_applications a ON a.id = r.application_id
+         WHERE r.mentee_id <> a.mentee_id OR r.mentor_id <> a.mentor_id);
