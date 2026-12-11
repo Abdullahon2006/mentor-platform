@@ -285,6 +285,61 @@ BEGIN
     END IF;
 END$$
 
+-- M2 feedback (#38): mentorship_relations.mentee_id / mentor_id are a
+-- deliberate, controlled denormalization of the application's mentee/mentor
+-- (kept for the hot read paths: dashboards, meetings, reviews, CQ-04/CQ-05).
+-- These triggers keep the copy equal to the source, so the transitive
+-- dependency application_id -> (mentee_id, mentor_id) can never disagree.
+-- If the application does not exist the check is skipped so that
+-- fk_relations_app reports the error instead.
+CREATE TRIGGER trg_relations_parties_insert
+BEFORE INSERT ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentee INT;
+    DECLARE v_mentor INT;
+    SELECT mentee_id, mentor_id INTO v_mentee, v_mentor
+      FROM mentorship_applications WHERE id = NEW.application_id;
+    IF v_mentee IS NOT NULL
+       AND (NEW.mentee_id <> v_mentee OR NEW.mentor_id <> v_mentor) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Relation mentee/mentor must match its application';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_relations_parties_update
+BEFORE UPDATE ON mentorship_relations
+FOR EACH ROW
+BEGIN
+    DECLARE v_mentee INT;
+    DECLARE v_mentor INT;
+    IF NEW.application_id <> OLD.application_id
+       OR NEW.mentee_id <> OLD.mentee_id
+       OR NEW.mentor_id <> OLD.mentor_id THEN
+        SELECT mentee_id, mentor_id INTO v_mentee, v_mentor
+          FROM mentorship_applications WHERE id = NEW.application_id;
+        IF v_mentee IS NOT NULL
+           AND (NEW.mentee_id <> v_mentee OR NEW.mentor_id <> v_mentor) THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Relation mentee/mentor must match its application';
+        END IF;
+    END IF;
+END$$
+
+-- The other side of the same rule: once an application has a mentorship,
+-- its mentee/mentor can no longer be changed (that would leave the relation's
+-- copy stale).
+CREATE TRIGGER trg_applications_parties_update
+BEFORE UPDATE ON mentorship_applications
+FOR EACH ROW
+BEGIN
+    IF (NEW.mentee_id <> OLD.mentee_id OR NEW.mentor_id <> OLD.mentor_id)
+       AND EXISTS (SELECT 1 FROM mentorship_relations WHERE application_id = OLD.id) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Cannot change mentee/mentor of an application that has a mentorship';
+    END IF;
+END$$
+
 -- FR-12: a mentor cannot be in two meetings at the same time (check C8), and a
 -- meeting must fit inside one of the mentor's ACTIVE weekly availability
 -- windows (check C9). CANCELLED meetings do not block a slot. The mentor is

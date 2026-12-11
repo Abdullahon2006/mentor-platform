@@ -413,6 +413,29 @@ def test_admin_deletes_relation_with_its_children(app, ids):
         assert fetch_one("SELECT status FROM mentorship_applications WHERE id = %s", (application,))['status'] == 'WITHDRAWN'
 
 
+def test_db_keeps_relation_parties_equal_to_the_application(app, ids):
+    """M2 feedback #38: mentee_id/mentor_id of a relation are a checked copy of its application."""
+    with app.app_context():
+        app_id, _ = execute_query(
+            "INSERT INTO mentorship_applications (mentee_id, mentor_id, message, status) VALUES (%s, %s, %s, 'ACCEPTED')",
+            (ids['mentee'], ids['mentor'], MARK)
+        )
+        insert = ("INSERT INTO mentorship_relations (application_id, mentee_id, mentor_id, start_date, status) "
+                  "VALUES (%s, %s, %s, %s, 'PAUSED')")
+        with pytest.raises(Exception, match='must match its application'):
+            execute_query(insert, (app_id, ids['mentee'], ids['outsider'], date.today()))   # wrong mentor
+        with pytest.raises(Exception, match='must match its application'):
+            execute_query(insert, (app_id, ids['admin'], ids['mentor'], date.today()))      # wrong mentee
+
+        relation, _ = execute_query(insert, (app_id, ids['mentee'], ids['mentor'], date.today()))  # the right pair is accepted
+        with pytest.raises(Exception, match='must match its application'):
+            execute_query("UPDATE mentorship_relations SET mentor_id = %s WHERE id = %s", (ids['outsider'], relation))
+        with pytest.raises(Exception, match='application that has a mentorship'):
+            execute_query("UPDATE mentorship_applications SET mentor_id = %s WHERE id = %s", (ids['outsider'], app_id))
+        row = fetch_one("SELECT mentee_id, mentor_id FROM mentorship_relations WHERE id = %s", (relation,))
+    assert (row['mentee_id'], row['mentor_id']) == (ids['mentee'], ids['mentor'])
+
+
 def test_relation_pages_are_limited_to_participants(app, ids):
     relation = make_relation(app, ids['mentee'], ids['mentor'])
     assert login(app, MENTEE).get(f'/relations/{relation}').status_code == 200
