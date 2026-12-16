@@ -20,6 +20,7 @@
                                 <th>Mentor</th>
                                 <th>Date</th>
                                 <th>Status</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -29,9 +30,20 @@
                                 <td class="fw-semibold">{{ a.mentor_first }} {{ a.mentor_last }}</td>
                                 <td class="small text-muted">{{ a.created_at }}</td>
                                 <td>
-                                    <span class="badge {% if a.status == 'ACCEPTED' %}bg-success{% elif a.status == 'REJECTED' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                    <span class="badge {% if a.status == 'ACCEPTED' %}bg-success{% elif a.status == 'REJECTED' %}bg-danger{% elif a.status == 'PENDING' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
                                         {{ a.status }}
                                     </span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    {% if a.status != 'ACCEPTED' %}
+                                    <form method="POST" action="{{ url_for('applications.delete_application', app_id=a.id) }}" class="d-inline" onsubmit="return confirm('Permanently delete this application?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                    {% else %}
+                                    <span class="text-muted small">Linked to mentorship</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}

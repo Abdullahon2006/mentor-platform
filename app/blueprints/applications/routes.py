@@ -1,5 +1,6 @@
 from datetime import date
 from flask import render_template, request, redirect, url_for, flash
+from mysql.connector import IntegrityError as MySQLIntegrityError
 from app.blueprints.applications import applications_bp
 from app.db import fetch_one, fetch_all, execute_query, get_db
 from app.auth_util import login_required, role_required, get_current_user
@@ -525,4 +526,57 @@ def withdraw_application(app_id):
     )
 
     flash("Application withdrawn successfully.", "info")
+    return redirect(url_for('applications.list_applications'))
+
+
+@applications_bp.route('/applications/<int:app_id>/delete', methods=['POST'])
+@role_required('MENTEE', 'ADMIN')
+def delete_application(app_id):
+    """Mentee (owner) or Admin deletes a non-ACCEPTED application (FR-08).
+
+    ACCEPTED applications remain protected because mentorship_relations.application_id
+    references mentorship_applications(id) with ON DELETE RESTRICT.
+    """
+    user = get_current_user()
+    app_record = fetch_one(
+        "SELECT id, mentee_id, mentor_id, status FROM mentorship_applications WHERE id = %s",
+        (app_id,)
+    )
+    if not app_record or (user['role'] == 'MENTEE' and app_record['mentee_id'] != user['id']):
+        flash("Application not found or unauthorized.", "danger")
+        return redirect(url_for('applications.list_applications'))
+
+    if app_record['status'] == 'ACCEPTED':
+        flash(
+            "Accepted applications cannot be deleted because they are linked to a mentorship relationship.",
+            "warning"
+        )
+        return redirect(url_for('applications.list_applications'))
+
+    try:
+        if user['role'] == 'MENTEE':
+            _, deleted = execute_query(
+                "DELETE FROM mentorship_applications WHERE id = %s AND mentee_id = %s AND status <> 'ACCEPTED'",
+                (app_id, user['id'])
+            )
+        else:
+            _, deleted = execute_query(
+                "DELETE FROM mentorship_applications WHERE id = %s AND status <> 'ACCEPTED'",
+                (app_id,)
+            )
+    except MySQLIntegrityError:
+        flash(
+            "This application cannot be deleted because it is linked to a mentorship relationship.",
+            "danger"
+        )
+        return redirect(url_for('applications.list_applications'))
+
+    if not deleted:
+        flash(
+            "Accepted applications cannot be deleted because they are linked to a mentorship relationship.",
+            "warning"
+        )
+        return redirect(url_for('applications.list_applications'))
+
+    flash("Application deleted successfully.", "info")
     return redirect(url_for('applications.list_applications'))
