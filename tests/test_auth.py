@@ -93,6 +93,9 @@ def test_successful_login_creates_user_session(client, monkeypatch):
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/dashboard")
+    cookie_header = response.headers.get("Set-Cookie", "")
+    assert "HttpOnly" in cookie_header
+    assert "SameSite=Lax" in cookie_header
     with client.session_transaction() as user_session:
         assert user_session["user_id"] == 42
         assert user_session["role"] == "MENTEE"
