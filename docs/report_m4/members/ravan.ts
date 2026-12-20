@@ -119,7 +119,7 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account.",
+      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account. The checked-in query uses CURRENT_TIMESTAMP for both meeting-window bounds; MySQL treats it as the current date and time, equivalent to NOW() here.",
     },
     {
       kind: "code",
@@ -142,8 +142,8 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
         JOIN mentorship_relations rel ON m.relation_id = rel.id
         WHERE (rel.mentee_id = u.id OR rel.mentor_id = u.id)
           AND m.status = 'SCHEDULED'
-        AND m.scheduled_start >= NOW()
-        AND m.scheduled_start <= DATE_ADD(NOW(), INTERVAL 7 DAY))
+        AND m.scheduled_start >= CURRENT_TIMESTAMP
+        AND m.scheduled_start <= DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 7 DAY))
           AS upcoming_meetings_next_7_days
 FROM users u
 WHERE u.id = %s;`,
@@ -233,7 +233,7 @@ def role_required(*allowed_roles):
       kind: "todo",
       owner: "@rseyfullayev",
       issue: 50,
-      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). The local MySQL service and app dependencies were unavailable during this preparation, so these authorization states must not be represented by fabricated screenshots.",
+      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). The Flask app can start locally, but Docker/MySQL is currently unavailable, so authenticated pages and database-backed FK behavior cannot be captured or verified until the database is running. Do not represent those states with fabricated screenshots.",
     },
   ],
 
