@@ -84,7 +84,13 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Constraint verification (MySQL 8.0.46; sql/05_constraint_tests_users_notifications.sql, executed with mysql --force): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
+      text: "Previously saved MySQL 8.0.46 constraint output (docs/evidence/issue30_users_notifications_mysql.txt, from Issue #30): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. This is prior evidence, not the required M4 rerun. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
+    },
+    {
+      kind: "todo",
+      owner: "@rseyfullayev",
+      issue: 50,
+      text: "Rerun `mysql --force -u root -p mentor_platform < sql/05_constraint_tests_users_notifications.sql` against the current MySQL 8.0 database and add the exact output here. Keep the pre-existing Issue #30 results labeled as historical until the M4 rerun succeeds.",
     },
     {
       kind: "image",
