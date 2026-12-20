@@ -119,7 +119,7 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–66). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account.",
+      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account.",
     },
     {
       kind: "code",
@@ -149,24 +149,10 @@ FROM users u
 WHERE u.id = %s;`,
     },
     {
-      kind: "code",
-      fontSize: 7.5,
-      text: `-- Dashboard values visible in the captured Ali Yilmaz (/dashboard) evidence
-+------------------------------+-------+
-| CQ-01 measure                | value |
-+------------------------------+-------+
-| Unread notifications         |     1 |
-| Pending applications        |     0 |
-| Active mentorships          |     1 |
-| Meetings in next 7 days     |     0 |
-+------------------------------+-------+
--- Query parameter: Ali Yilmaz's authenticated user id (bound as %s)`,
-    },
-    {
       kind: "todo",
       owner: "@rseyfullayev",
       issue: 50,
-      text: "Add the exact live MySQL result table for executing CQ-01 for Ali Yilmaz, including user_id, full_name, email, role, and the four counters. Keep the matching /dashboard screenshot. Do not infer raw query output solely from the UI screenshot.",
+      text: "Run the CQ-01 SELECT above in MySQL 8.0 for Ali Yilmaz (user id 6) and replace this TODO with the exact CLI result row, including user_id, full_name, email, role, and all four counters. The Figure 4.8 dashboard is UI evidence and must not be presented as raw query output.",
     },
     {
       kind: "image",
@@ -241,13 +227,7 @@ def role_required(*allowed_roles):
       kind: "image",
       path: "docs/report_m4/assets/ravan/login.png",
       widthInches: 5.7,
-      caption: "Figure 5.5.1 (Ravan): Login screen; successful authentication redirects the signed-in user to the personalized dashboard shown in Figure 4.8.",
-    },
-    {
-      kind: "image",
-      path: "docs/report_m4/assets/ravan/dashboard_notifications_cq01.png",
-      widthInches: 6.1,
-      caption: "Figure 5.5.2 (Ravan): Allowed MENTEE access to /dashboard, with personalized account details and dashboard data.",
+      caption: "Figure 5.5 (Ravan): Login page at /auth/login; valid credentials establish the signed session and redirect to /dashboard.",
     },
     {
       kind: "todo",
@@ -268,9 +248,9 @@ def role_required(*allowed_roles):
     {
       challenge: "Accurate Authorization Evidence and Session Cookie Documentation",
       solution:
-        "Documented the implemented scrypt/session/RBAC behavior and added explicit HttpOnly and SameSite=Lax cookie settings in companion code PR #57; Secure remains configurable for HTTPS deployments. Retained a TODO for live denied-access evidence rather than inventing screenshots.",
+        "Documented Werkzeug scrypt hashing, Flask's signed session lifecycle, both RBAC decorators, and the explicit HttpOnly/SameSite=Lax cookie policy from PR #57. Kept Secure environment-configurable for local HTTP and HTTPS deployments.",
       result:
-        "The report reflects the authentication implementation and identifies the live denied-access evidence still needed before final export.",
+        "The report's authentication and cookie details match the implementation; role checks and ownership-scoped mutations are illustrated with source snippets, while live route outcomes are tracked in Section 5.5 evidence.",
     },
   ],
 
