@@ -60,6 +60,42 @@ def test_edit_profile_rejects_empty_or_whitespace_names(
         assert ("danger", "First name and last name are required.") in user_session["_flashes"]
 
 
+def test_edit_profile_updates_only_the_authenticated_user(client, monkeypatch):
+    sign_in(client)
+    monkeypatch.setattr(
+        profile_routes,
+        "get_current_user",
+        lambda: {"id": 7, "role": "ADMIN"},
+    )
+    calls = []
+    monkeypatch.setattr(
+        profile_routes,
+        "execute_query",
+        lambda sql, params: calls.append((" ".join(sql.split()), params)) or (None, 1),
+    )
+
+    response = client.post(
+        "/profile/edit",
+        data={
+            "first_name": " Ravan ",
+            "last_name": " Seyfullayev ",
+            "current_title": "Developer",
+            "organization": "ITU",
+            "bio": "Profile test",
+        },
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/dashboard")
+    assert calls == [
+        (
+            "UPDATE users SET first_name = %s, last_name = %s, current_title = %s, organization = %s, bio = %s WHERE id = %s",
+            ("Ravan", "Seyfullayev", "Developer", "ITU", "Profile test", 7),
+        )
+    ]
+
+
 def test_admin_cannot_demote_own_active_account(client, monkeypatch):
     sign_in(client)
     monkeypatch.setattr(auth_util, "fetch_one", lambda sql, params: {"id": 7, "role": "ADMIN"})

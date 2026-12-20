@@ -74,6 +74,42 @@ def test_registration_rejects_existing_email(client, monkeypatch):
     assert b"An account with this email address already exists." in response.data
 
 
+def test_registration_creates_user_and_welcome_notification(client, monkeypatch):
+    monkeypatch.setattr(auth_routes, "fetch_one", lambda sql, params: None)
+    calls = []
+
+    def record_query(sql, params):
+        calls.append((" ".join(sql.split()), params))
+        return (101, 1) if len(calls) == 1 else (None, 1)
+
+    monkeypatch.setattr(auth_routes, "execute_query", record_query)
+
+    response = client.post(
+        "/auth/register",
+        data={
+            "email": " New.User@Example.com ",
+            "password": "password123",
+            "first_name": "New",
+            "last_name": "User",
+            "role": "MENTEE",
+        },
+        follow_redirects=False,
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/auth/login")
+    assert calls[0][0].startswith("INSERT INTO users")
+    assert calls[0][1][0] == "new.user@example.com"
+    assert calls[1] == (
+        "INSERT INTO notifications (user_id, title, message) VALUES (%s, %s, %s)",
+        (
+            101,
+            "Welcome to the Mentorship Platform!",
+            "Your account has been created. Start by updating your skills and browsing the platform.",
+        ),
+    )
+
+
 def test_successful_login_creates_user_session(client, monkeypatch):
     user = {
         "id": 42,
@@ -139,3 +175,5 @@ def test_dashboard_redirects_user_without_session_to_login(client):
 
     assert response.status_code == 302
     assert response.headers["Location"].endswith("/auth/login")
+    with client.session_transaction() as user_session:
+        assert ("warning", "Please sign in to access this page.") in user_session["_flashes"]
