@@ -213,7 +213,7 @@ if current_user['id'] == user_id:
       kind: "todo",
       owner: "@rseyfullayev",
       issue: 50,
-      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ for allowed access, guest → /dashboard → /auth/login with the warning flash, MENTEE → /admin/ → /dashboard with the danger flash, and ADMIN self-demotion/self-delete blocked. The local MySQL service and app dependencies were unavailable during this preparation, so these authorization states must not be represented by fabricated screenshots.",
+      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). The local MySQL service and app dependencies were unavailable during this preparation, so these authorization states must not be represented by fabricated screenshots.",
     },
   ],
 
