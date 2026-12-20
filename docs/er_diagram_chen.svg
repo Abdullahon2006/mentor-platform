@@ -1,17 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2100" viewBox="0 0 3300 2100">
-
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="2320" viewBox="0 0 3600 2320">
   <defs>
     <style>
-      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 34px; font-weight: 700; fill: #1A202C; }
-      .subtitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; font-weight: 400; fill: #4A5568; }
-      .entity-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #1A202C; text-anchor: middle; dominant-baseline: central; }
-      .diamond-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #1A202C; text-anchor: middle; dominant-baseline: central; }
-      .attr-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 500; fill: #1A202C; text-anchor: middle; dominant-baseline: central; }
-      .attr-pk { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #1A202C; text-anchor: middle; dominant-baseline: central; text-decoration: underline; }
-      .card-label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #1E3A8A; text-anchor: middle; dominant-baseline: central; }
-      .role-label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-style: italic; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; }
-      .legend-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #1A202C; }
-      .legend-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #2D3748; }
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 36px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; font-weight: 400; fill: #475569; }
+      .entity-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0F172A; text-anchor: middle; dominant-baseline: central; }
+      .subtype-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 19px; font-weight: 700; fill: #1E3A8A; text-anchor: middle; dominant-baseline: central; }
+      .isa-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #1E3A8A; text-anchor: middle; dominant-baseline: central; }
+      .isa-note { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-style: italic; font-weight: 600; fill: #1E40AF; text-anchor: middle; dominant-baseline: central; }
+      .diamond-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #1E1B4B; text-anchor: middle; dominant-baseline: central; }
+      .attr-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 500; fill: #1E293B; text-anchor: middle; dominant-baseline: central; }
+      .attr-pk { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #14532D; text-anchor: middle; dominant-baseline: central; text-decoration: underline; }
+      .attr-uk { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #0C4A6E; text-anchor: middle; dominant-baseline: central; }
+      .attr-comp { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #78350F; text-anchor: middle; dominant-baseline: central; }
+      .card-label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #1D4ED8; text-anchor: middle; dominant-baseline: central; }
+      .role-label { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-style: italic; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; }
+      .legend-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #0F172A; }
+      .legend-text { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 14px; font-weight: 500; fill: #334155; }
     </style>
     <marker id="arrow-thin" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
       <path d="M 1 1.5 L 11 6 L 1 10.5 z" fill="#1E293B"/>
@@ -20,373 +24,383 @@
       <path d="M 0 1 L 11 6 L 0 11 z" fill="#1E293B"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="3300" height="2100" fill="#FFFFFF"/>
-
-  <text x="60" y="62" class="title">Mentor–Mentee Matching Platform — Conceptual ER Diagram (Chen Notation)</text>
-  <text x="60" y="94" class="subtitle">BBF 302E Database Systems · Team Black Swan · Notation: ITU BLG 317E / BBF 302E Week 8 (Rectangles = Entities, Diamonds = Relationships, Ellipses = Attributes, Underlined = Key)</text>
-  <line x1="60" y1="114" x2="3240" y2="114" stroke="#CBD5E1" stroke-width="1.5"/>
-  <!-- Attribute connector lines -->
-  <line x1="975.0" y1="924.5" x2="655.9" y2="828.8" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1007.3" y1="914.0" x2="789.8" y2="765.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="942.9" x2="606.8" y2="912.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="931.4" x2="802.5" y2="893.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="957.1" x2="588.0" y2="989.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="956.6" x2="795.1" y2="970.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="971.9" x2="583.0" y2="1072.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.0" y1="982.7" x2="786.5" y2="1055.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="975.7" y1="986.0" x2="627.0" y2="1134.9" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1010.2" y1="986.0" x2="765.4" y2="1163.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="333.5" y1="356.0" x2="203.3" y2="260.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="375.5" y1="356.0" x2="358.2" y2="224.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="416.1" y1="356.0" x2="531.6" y2="247.1" stroke="#475569" stroke-width="1.6"/>
-  <line x1="280.0" y1="390.0" x2="215.0" y2="390.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="334.2" y1="424.0" x2="234.7" y2="497.9" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1000.8" y1="306.0" x2="858.5" y2="224.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1042.0" y1="306.0" x2="982.6" y2="193.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1078.0" y1="306.0" x2="1137.5" y2="193.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1119.2" y1="306.0" x2="1259.9" y2="225.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1180.0" y1="327.5" x2="1233.0" y2="322.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="315.1" y1="1586.0" x2="205.5" y2="1528.6" stroke="#475569" stroke-width="1.6"/>
-  <line x1="300.0" y1="1627.3" x2="214.8" y2="1635.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="351.5" y1="1654.0" x2="269.2" y2="1752.1" stroke="#475569" stroke-width="1.6"/>
-  <line x1="400.6" y1="1654.0" x2="465.7" y2="1761.4" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1758.3" y1="306.0" x2="1609.4" y2="223.9" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1803.0" y1="306.0" x2="1746.7" y2="193.5" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1840.0" y1="306.0" x2="1906.1" y2="193.6" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1909.2" y1="306.0" x2="2077.7" y2="241.8" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1932.5" y1="336.3" x2="2069.2" y2="331.8" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1914.8" y1="374.0" x2="2034.8" y2="417.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1754.4" y1="784.0" x2="1599.5" y2="698.9" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1862.4" y1="784.0" x2="1994.5" y2="671.7" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1939.4" y1="784.0" x2="2089.2" y2="738.8" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1759.2" y1="856.0" x2="1610.8" y2="943.8" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1898.3" y1="856.0" x2="2027.0" y2="915.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2622.9" y1="784.0" x2="2507.6" y2="672.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2661.8" y1="784.0" x2="2668.8" y2="644.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2702.4" y1="784.0" x2="2834.1" y2="672.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2785.0" y1="795.9" x2="2893.9" y2="774.9" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2785.0" y1="846.8" x2="2889.9" y2="869.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1773.5" y1="1274.0" x2="1643.3" y2="1369.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1809.3" y1="1274.0" x2="1772.5" y2="1391.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1841.4" y1="1274.0" x2="1915.2" y2="1391.4" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1883.0" y1="1274.0" x2="2031.6" y2="1354.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2719.5" y1="1426.0" x2="2871.4" y2="1339.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2750.0" y1="1449.1" x2="2899.3" y2="1431.0" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2750.0" y1="1478.0" x2="2912.5" y2="1510.5" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2715.6" y1="1494.0" x2="2894.3" y2="1603.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2677.4" y1="1494.0" x2="2763.0" y2="1661.6" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2654.8" y1="1494.0" x2="2628.6" y2="1666.1" stroke="#475569" stroke-width="1.6"/>
-  <line x1="2626.0" y1="1494.0" x2="2468.5" y2="1651.5" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1774.3" y1="1764.0" x2="1632.9" y2="1869.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1809.0" y1="1764.0" x2="1767.7" y2="1891.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1840.2" y1="1764.0" x2="1915.9" y2="1891.3" stroke="#475569" stroke-width="1.6"/>
-  <line x1="1881.0" y1="1764.0" x2="2042.6" y2="1854.1" stroke="#475569" stroke-width="1.6"/>
-  <line x1="635.8" y1="1338.8" x2="569.7" y2="1327.2" stroke="#475569" stroke-width="1.6"/>
-  <line x1="733.0" y1="1378.1" x2="842.6" y2="1471.6" stroke="#475569" stroke-width="1.6"/>
+  <rect x="0" y="0" width="3600" height="2320" fill="#FFFFFF"/>
+  <text x="64" y="64" class="title">Mentor–Mentee Matching Platform — Conceptual ER Diagram (Chen / EER Notation)</text>
+  <text x="64" y="98" class="subtitle">BBF 302E Database Systems · Team Black Swan · Final Implemented Schema (EER ISA Specialization, Composite Attributes, Key Attributes, Participation &amp; Cardinalities)</text>
+  <line x1="64" y1="118" x2="3536" y2="118" stroke="#CBD5E1" stroke-width="1.8"/>
+  <!-- Attribute connectors -->
+  <line x1="943.8" y1="1083.0" x2="766.4" y2="901.9" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="906.0" y1="1083.0" x2="670.3" y2="965.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1099.9" x2="676.0" y2="1046.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1119.6" x2="611.0" y2="1118.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1133.7" x2="743.9" y2="1159.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1133.6" x2="547.3" y2="1191.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1152.8" x2="691.2" y2="1234.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="897.5" y1="1155.9" x2="568.1" y2="1299.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="936.4" y1="1157.0" x2="741.6" y2="1322.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="344.3" y1="325.0" x2="215.8" y2="244.3" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="388.3" y1="325.0" x2="352.9" y2="218.8" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="431.5" y1="325.0" x2="514.3" y2="233.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="300.0" y1="360.0" x2="226.0" y2="360.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="348.8" y1="395.0" x2="242.0" y2="468.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="345.0" y1="1846.7" x2="232.5" y2="1796.6" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="345.0" y1="1881.5" x2="238.9" y2="1883.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="366.8" y1="1915.0" x2="262.7" y2="1983.5" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="429.0" y1="1915.0" x2="453.8" y2="2011.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="649.6" y1="1528.2" x2="550.2" y2="1508.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="745.2" y1="1565.2" x2="871.5" y2="1656.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2117.3" y1="275.0" x2="1978.3" y2="216.2" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2174.1" y1="275.0" x2="2117.0" y2="198.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2223.3" y1="275.0" x2="2274.3" y2="198.6" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2327.5" y1="280.6" x2="2439.8" y2="254.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2327.5" y1="313.9" x2="2464.2" y2="318.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2303.2" y1="345.0" x2="2427.6" y2="387.2" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2140.9" y1="784.0" x2="2001.4" y2="699.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2251.1" y1="784.0" x2="2389.1" y2="686.8" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2322.8" y1="784.0" x2="2438.6" y2="750.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2150.3" y1="856.0" x2="2030.5" y2="942.9" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2256.6" y1="856.0" x2="2386.0" y2="938.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2114.2" y1="1205.0" x2="2016.9" y2="1130.5" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2170.4" y1="1205.0" x2="2192.9" y2="1128.9" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2271.6" y1="1205.0" x2="2361.1" y2="1176.9" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2295.0" y1="1253.2" x2="2345.9" y2="1258.2" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2185.2" y1="1275.0" x2="2233.2" y2="1341.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3001.8" y1="784.0" x2="2892.9" y2="681.5" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3040.0" y1="784.0" x2="3040.0" y2="664.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3082.8" y1="784.0" x2="3203.4" y2="682.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3185.0" y1="798.2" x2="3279.0" y2="784.2" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3185.0" y1="849.5" x2="3278.7" y2="868.6" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2135.8" y1="1675.0" x2="2013.6" y2="1741.7" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2182.5" y1="1675.0" x2="2136.8" y2="1766.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2223.3" y1="1675.0" x2="2284.3" y2="1766.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2288.4" y1="1675.0" x2="2392.1" y2="1716.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3083.5" y1="1605.0" x2="3219.1" y2="1495.8" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3127.5" y1="1615.8" x2="3299.0" y2="1568.3" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3127.5" y1="1639.5" x2="3292.0" y2="1638.6" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3127.5" y1="1663.0" x2="3311.6" y2="1711.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3092.9" y1="1675.0" x2="3268.0" y2="1790.8" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3058.5" y1="1675.0" x2="3142.6" y2="1834.4" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="3026.6" y1="1675.0" x2="2964.2" y2="1838.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2143.0" y1="2075.0" x2="2011.3" y2="2155.8" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2185.3" y1="2075.0" x2="2145.0" y2="2171.2" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2226.0" y1="2075.0" x2="2297.5" y2="2171.5" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="2287.5" y1="2075.0" x2="2427.4" y2="2131.0" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="536.4" y1="1017.5" x2="410.6" y2="996.1" stroke="#64748B" stroke-width="1.6"/>
+  <line x1="529.6" y1="1037.6" x2="414.3" y2="1048.5" stroke="#64748B" stroke-width="1.6"/>
+  <!-- EER ISA specialization connectors -->
+  <line x1="1003.0" y1="1084.7" x2="1143.1" y2="824.7" stroke="#1E3A8A" stroke-width="2.4"/>
+  <line x1="996.9" y1="1081.3" x2="1136.9" y2="821.3" stroke="#1E3A8A" stroke-width="2.4"/>
+  <line x1="1125.1" y1="737.0" x2="1058.7" y2="501.0" stroke="#1E3A8A" stroke-width="2.4"/>
+  <line x1="1182.2" y1="766.2" x2="1404.5" y2="672.0" stroke="#1E3A8A" stroke-width="2.4"/>
+  <line x1="1162.3" y1="792.0" x2="1431.1" y2="968.0" stroke="#1E3A8A" stroke-width="2.4"/>
   <!-- Relationship lines -->
-  <line x1="1015.0" y1="914.0" x2="728.2" y2="623.5" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="946.5" y="816.3" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="957.5" y="827.3" class="card-label">1</text>
-  <line x1="433.1" y1="424.0" x2="663.0" y2="571.3" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="490.4" y="433.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="501.4" y="444.0" class="card-label">N</text>
-  <line x1="1060.0" y1="914.0" x2="1060.0" y2="649.0" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1069.0" y="836.8" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1080.0" y="847.8" class="card-label">1</text>
-  <rect x="999.2" y="745.0" width="77.6" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1038.0" y="755.0" class="role-label">(mentor)</text>
-  <line x1="1060.0" y1="374.0" x2="1060.0" y2="561.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1029.0" y="409.8" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1040.0" y="420.8" class="card-label">N</text>
-  <line x1="1015.0" y1="986.0" x2="727.1" y2="1318.7" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="916.9" y="1045.1" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="927.9" y="1056.1" class="card-label">M</text>
-  <line x1="420.3" y1="1586.0" x2="666.8" y2="1378.0" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="458.0" y="1507.7" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="469.0" y="1518.7" class="card-label">N</text>
-  <line x1="1105.0" y1="914.0" x2="1384.4" y2="598.8" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1148.9" y="810.9" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1159.9" y="821.9" class="card-label">1</text>
-  <rect x="1250.3" y="729.5" width="77.6" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1289.1" y="739.5" class="role-label">(mentee)</text>
-  <line x1="1759.4" y1="374.0" x2="1448.5" y2="548.4" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1660.9" y="389.2" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1671.9" y="400.2" class="card-label">N</text>
-  <line x1="1820.0" y1="374.0" x2="1820.0" y2="522.0" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1789.0" y="400.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1800.0" y="411.0" class="card-label">1</text>
-  <line x1="1820.0" y1="784.0" x2="1820.0" y2="608.0" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrow-thin)"/>
-  <rect x="1829.0" y="729.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1840.0" y="740.0" class="card-label">N</text>
-  <rect x="1751.0" y="668.4" width="94.0" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1798.0" y="678.4" class="role-label">(optional)</text>
-  <line x1="1145.0" y1="930.0" x2="1370.8" y2="810.7" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1181.1" y="871.5" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1192.1" y="882.5" class="card-label">1</text>
-  <rect x="1231.4" y="829.0" width="77.6" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1270.2" y="839.0" class="role-label">(mentee)</text>
-  <line x1="1685.0" y1="806.0" x2="1480.0" y2="794.1" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1623.9" y="772.1" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1634.9" y="783.1" class="card-label">N</text>
-  <line x1="1145.0" y1="950.0" x2="1321.4" y2="940.0" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1177.0" y="916.5" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1188.0" y="927.5" class="card-label">1</text>
-  <rect x="1213.3" y="956.0" width="77.6" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1252.1" y="966.0" class="role-label">(mentor)</text>
-  <line x1="1685.0" y1="836.0" x2="1465.0" y2="915.2" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1612.2" y="826.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1623.2" y="837.0" class="card-label">N</text>
-  <line x1="1955.0" y1="820.0" x2="2142.5" y2="820.0" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrow-thin)"/>
-  <rect x="1990.9" y="789.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2001.9" y="800.0" class="card-label">1</text>
-  <rect x="2036.9" y="832.0" width="61.2" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="2067.5" y="842.0" class="role-label">(0..1)</text>
-  <line x1="2535.0" y1="820.0" x2="2327.5" y2="820.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="2472.1" y="789.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2483.1" y="800.0" class="card-label">1</text>
-  <line x1="1145.0" y1="966.0" x2="1370.2" y2="1088.4" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1199.9" y="968.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1210.9" y="979.0" class="card-label">1</text>
-  <rect x="1243.6" y="1010.1" width="94.0" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1290.6" y="1020.1" class="role-label">(reviewer)</text>
-  <line x1="1703.0" y1="1226.0" x2="1456.1" y2="1128.2" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1637.6" y="1172.0" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1648.6" y="1183.0" class="card-label">N</text>
-  <line x1="1125.0" y1="986.0" x2="1377.1" y2="1215.1" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1190.5" y="1017.5" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1201.5" y="1028.5" class="card-label">1</text>
-  <rect x="1214.5" y="1129.8" width="94.0" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1261.5" y="1139.8" class="role-label">(reviewee)</text>
-  <line x1="1703.0" y1="1254.0" x2="1505.7" y2="1247.9" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1643.3" y="1221.5" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1654.3" y="1232.5" class="card-label">N</text>
-  <line x1="2595.0" y1="856.0" x2="2295.7" y2="1030.5" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="2499.1" y="871.3" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2510.1" y="882.3" class="card-label">1</text>
-  <line x1="1937.0" y1="1230.0" x2="2192.7" y2="1088.9" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1980.3" y="1166.2" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1991.3" y="1177.2" class="card-label">N</text>
-  <line x1="2660.0" y1="856.0" x2="2660.0" y2="1095.0" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="2629.0" y="904.8" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2640.0" y="915.8" class="card-label">1</text>
-  <line x1="2660.0" y1="1426.0" x2="2660.0" y2="1185.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="2669.0" y="1354.8" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2680.0" y="1365.8" class="card-label">N</text>
-  <line x1="2570.0" y1="1472.0" x2="2294.9" y2="1576.1" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="2483.2" y="1468.3" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="2494.2" y="1479.3" class="card-label">1</text>
-  <line x1="1922.0" y1="1718.0" x2="2195.2" y2="1614.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1972.2" y="1662.3" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1983.2" y="1673.3" class="card-label">N</text>
-  <line x1="1090.0" y1="986.0" x2="1370.6" y2="1452.8" stroke="#1E293B" stroke-width="2.2"/>
-  <rect x="1166.3" y="1081.4" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1177.3" y="1092.4" class="card-label">1</text>
-  <rect x="1200.7" y="1267.4" width="77.6" height="20" rx="4" fill="#FFFFFF" fill-opacity="0.92"/>
-  <text x="1239.5" y="1277.4" class="role-label">(author)</text>
-  <line x1="1718.0" y1="1718.0" x2="1424.0" y2="1509.1" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-  <rect x="1645.1" y="1638.5" width="22" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.9"/>
-  <text x="1656.1" y="1649.5" class="card-label">N</text>
-  <!-- Attribute ellipses -->
-  <ellipse cx="610" cy="815" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="610" y="815" class="attr-pk">id</text>
-  <ellipse cx="760" cy="745" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="760" y="745" class="attr-text">email</text>
-  <ellipse cx="520" cy="905" rx="91" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="520" y="905" class="attr-text">password_hash</text>
-  <ellipse cx="740" cy="880" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="740" y="880" class="attr-text">first_name</text>
-  <ellipse cx="520" cy="995" rx="70" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="520" y="995" class="attr-text">last_name</text>
-  <ellipse cx="740" cy="975" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="740" y="975" class="attr-text">role</text>
-  <ellipse cx="535" cy="1085" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="535" y="1085" class="attr-text">bio</text>
-  <ellipse cx="735" cy="1075" rx="91" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="735" y="1075" class="attr-text">current_title</text>
-  <ellipse cx="580" cy="1155" rx="86" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="580" y="1155" class="attr-text">organization</text>
-  <ellipse cx="735" cy="1185" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="735" y="1185" class="attr-text">created_at</text>
-  <ellipse cx="175" cy="240" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="175" y="240" class="attr-pk">id</text>
-  <ellipse cx="355" cy="200" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="355" y="200" class="attr-text">title</text>
-  <ellipse cx="555" cy="225" rx="60" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="555" y="225" class="attr-text">message</text>
-  <ellipse cx="155" cy="390" rx="60" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="155" y="390" class="attr-text">is_read</text>
-  <ellipse cx="205" cy="520" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="205" y="520" class="attr-text">created_at</text>
-  <ellipse cx="825" cy="205" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="825" y="205" class="attr-pk">id</text>
-  <ellipse cx="970" cy="170" rx="81" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="970" y="170" class="attr-text">day_of_week</text>
-  <ellipse cx="1150" cy="170" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1150" y="170" class="attr-text">start_time</text>
-  <ellipse cx="1295" cy="205" rx="65" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1295" y="205" class="attr-text">end_time</text>
-  <ellipse cx="1300" cy="315" rx="70" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1300" y="315" class="attr-text">is_active</text>
-  <ellipse cx="170" cy="1510" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="170" y="1510" class="attr-pk">id</text>
-  <ellipse cx="160" cy="1640" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="160" y="1640" class="attr-text">name</text>
-  <ellipse cx="250" cy="1775" rx="65" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="250" y="1775" class="attr-text">category</text>
-  <ellipse cx="480" cy="1785" rx="81" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="480" y="1785" class="attr-text">description</text>
-  <ellipse cx="1575" cy="205" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1575" y="205" class="attr-pk">id</text>
-  <ellipse cx="1735" cy="170" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1735" y="170" class="attr-text">title</text>
-  <ellipse cx="1920" cy="170" rx="81" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1920" y="170" class="attr-text">description</text>
-  <ellipse cx="2135" cy="220" rx="138" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2135" y="220" class="attr-text">target_completion_date</text>
-  <ellipse cx="2125" cy="330" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2125" y="330" class="attr-text">status</text>
-  <ellipse cx="2085" cy="435" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2085" y="435" class="attr-text">created_at</text>
-  <ellipse cx="1565" cy="680" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1565" y="680" class="attr-pk">id</text>
-  <ellipse cx="2020" cy="650" rx="60" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2020" y="650" class="attr-text">message</text>
-  <ellipse cx="2135" cy="725" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2135" y="725" class="attr-text">status</text>
-  <ellipse cx="1575" cy="965" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1575" y="965" class="attr-text">created_at</text>
-  <ellipse cx="2070" cy="935" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2070" y="935" class="attr-text">decided_at</text>
-  <ellipse cx="2485" cy="650" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2485" y="650" class="attr-pk">id</text>
-  <ellipse cx="2670" cy="620" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2670" y="620" class="attr-text">start_date</text>
-  <ellipse cx="2860" cy="650" rx="65" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2860" y="650" class="attr-text">end_date</text>
-  <ellipse cx="2945" cy="765" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2945" y="765" class="attr-text">status</text>
-  <ellipse cx="2940" cy="880" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2940" y="880" class="attr-text">notes</text>
-  <ellipse cx="1615" cy="1390" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1615" y="1390" class="attr-pk">id</text>
-  <ellipse cx="1765" cy="1415" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1765" y="1415" class="attr-text">rating</text>
-  <ellipse cx="1930" cy="1415" rx="81" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1930" y="1415" class="attr-text">review_text</text>
-  <ellipse cx="2070" cy="1375" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2070" y="1375" class="attr-text">created_at</text>
-  <ellipse cx="2905" cy="1320" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2905" y="1320" class="attr-pk">id</text>
-  <ellipse cx="2990" cy="1420" rx="102" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2990" y="1420" class="attr-text">scheduled_start</text>
-  <ellipse cx="2985" cy="1525" rx="91" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2985" y="1525" class="attr-text">scheduled_end</text>
-  <ellipse cx="2930" cy="1625" rx="86" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2930" y="1625" class="attr-text">meeting_link</text>
-  <ellipse cx="2775" cy="1685" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2775" y="1685" class="attr-text">agenda</text>
-  <ellipse cx="2625" cy="1690" rx="56" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2625" y="1690" class="attr-text">status</text>
-  <ellipse cx="2445" cy="1675" rx="122" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2445" y="1675" class="attr-text">cancellation_reason</text>
-  <ellipse cx="1605" cy="1890" rx="56" ry="24" fill="#DCFCE7" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1605" y="1890" class="attr-pk">id</text>
-  <ellipse cx="1760" cy="1915" rx="60" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1760" y="1915" class="attr-text">summary</text>
-  <ellipse cx="1930" cy="1915" rx="86" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="1930" y="1915" class="attr-text">action_items</text>
-  <ellipse cx="2080" cy="1875" rx="76" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="2080" y="1875" class="attr-text">created_at</text>
-  <ellipse cx="500" cy="1315" rx="81" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="500" y="1315" class="attr-text">proficiency</text>
-  <ellipse cx="870" cy="1495" rx="122" ry="24" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.8"/>
-  <text x="870" y="1495" class="attr-text">years_of_experience</text>
+  <line x1="953.4" y1="1083.0" x2="707.3" y2="741.0" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="853.3" y="972.9" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="866.3" y="984.9" class="card-label">1</text>
+  <line x1="428.5" y1="395.0" x2="660.6" y2="680.1" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="495.2" y="433.4" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="508.2" y="445.4" class="card-label">N</text>
+  <line x1="956.2" y1="1157.0" x2="731.1" y2="1507.2" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="861.2" y="1219.1" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="874.2" y="1231.1" class="card-label">M</text>
+  <line x1="449.9" y1="1845.0" x2="684.2" y2="1570.2" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="465.1" y="1755.1" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="478.1" y="1767.1" class="card-label">N</text>
+  <line x1="1544.0" y1="608.0" x2="1789.7" y2="485.2" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1572.0" y="544.5" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1585.0" y="556.5" class="card-label">1</text>
+  <line x1="2116.5" y1="345.0" x2="1873.7" y2="446.7" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2027.2" y="333.4" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2040.2" y="345.4" class="card-label">N</text>
+  <line x1="2200.0" y1="345.0" x2="2200.0" y2="523.0" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="2163.0" y="375.7" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2176.0" y="387.7" class="card-label">1</text>
+  <line x1="2200.0" y1="784.0" x2="2200.0" y2="607.0" stroke="#1E293B" stroke-width="2.5" marker-end="url(#arrow-thin)"/>
+  <rect x="2211.0" y="733.5" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2224.0" y="745.5" class="card-label">N</text>
+  <rect x="2050.0" y="690.5" width="140.0" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="2120.0" y="701.5" class="role-label">(0..1 optional)</text>
+  <line x1="1557.5" y1="658.8" x2="1776.5" y2="712.0" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1597.1" y="635.6" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1610.1" y="647.6" class="card-label">1</text>
+  <line x1="2059.8" y1="784.0" x2="1882.6" y2="738.5" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2004.3" y="737.1" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2017.3" y="749.1" class="card-label">N</text>
+  <line x1="1557.5" y1="984.5" x2="1762.4" y2="943.5" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1593.7" y="986.7" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1606.7" y="998.7" class="card-label">1</text>
+  <line x1="2078.9" y1="856.0" x2="1888.8" y2="912.5" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2020.3" y="881.6" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2033.3" y="893.6" class="card-label">N</text>
+  <line x1="1555.4" y1="1032.0" x2="1765.0" y2="1120.9" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1612.7" y="1023.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1625.7" y="1035.3" class="card-label">1</text>
+  <line x1="2037.5" y1="1205.0" x2="1862.8" y2="1155.1" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="1960.6" y="1199.0" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1973.6" y="1211.0" class="card-label">N</text>
+  <line x1="2362.5" y1="820.0" x2="2540.0" y2="820.0" stroke="#1E293B" stroke-width="2.5" marker-end="url(#arrow-thin)"/>
+  <rect x="2392.1" y="782.0" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2405.1" y="794.0" class="card-label">1</text>
+  <rect x="2419.1" y="835.0" width="64.4" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="2451.2" y="846.0" class="role-label">(0..1)</text>
+  <line x1="2895.0" y1="820.0" x2="2720.0" y2="820.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2840.0" y="782.0" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2853.0" y="794.0" class="card-label">1</text>
+  <rect x="2775.3" y="835.0" width="64.4" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="2807.5" y="846.0" class="role-label">(1..1)</text>
+  <line x1="3040.0" y1="856.0" x2="3040.0" y2="1187.0" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="3051.0" y="923.4" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="3064.0" y="935.4" class="card-label">1</text>
+  <line x1="3040.0" y1="1605.0" x2="3040.0" y2="1273.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="3051.0" y="1513.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="3064.0" y="1525.3" class="card-label">N</text>
+  <line x1="3007.4" y1="856.0" x2="2691.7" y2="1205.0" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="2896.7" y="911.7" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2909.7" y="923.7" class="card-label">1</text>
+  <line x1="2240.2" y1="1605.0" x2="2622.4" y2="1272.7" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2297.0" y="1497.2" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2310.0" y="1509.2" class="card-label">N</text>
+  <line x1="1040.6" y1="1157.0" x2="1534.6" y2="1458.4" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1172.2" y="1201.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1185.2" y="1213.3" class="card-label">1</text>
+  <rect x="1238.6" y="1274.7" width="98.0" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="1287.6" y="1285.7" class="role-label">(reviewer)</text>
+  <line x1="2067.5" y1="1606.3" x2="1621.2" y2="1493.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="1947.4" y="1543.1" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1960.4" y="1555.1" class="card-label">N</text>
+  <line x1="1019.3" y1="1157.0" x2="1538.9" y2="1645.7" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1157.0" y="1250.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1170.0" y="1262.3" class="card-label">1</text>
+  <rect x="1222.1" y="1414.4" width="98.0" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="1271.1" y="1425.4" class="role-label">(reviewee)</text>
+  <line x1="2067.5" y1="1647.4" x2="1656.6" y2="1670.2" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="1955.9" y="1664.8" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1968.9" y="1676.8" class="card-label">N</text>
+  <line x1="1006.0" y1="1157.0" x2="1548.6" y2="1929.6" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="1147.2" y="1320.4" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1160.2" y="1332.4" class="card-label">1</text>
+  <rect x="1190.7" y="1548.3" width="81.2" height="22" rx="4" fill="#FFFFFF" fill-opacity="0.93"/>
+  <text x="1231.3" y="1559.3" class="role-label">(author)</text>
+  <line x1="2092.5" y1="2026.3" x2="1632.8" y2="1968.0" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="1969.2" y="1976.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="1982.2" y="1988.3" class="card-label">N</text>
+  <line x1="2984.6" y1="1675.0" x2="2698.3" y2="1855.8" stroke="#1E293B" stroke-width="2.3"/>
+  <rect x="2880.9" y="1688.4" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2893.9" y="1700.4" class="card-label">1</text>
+  <line x1="2300.6" y1="2005.0" x2="2608.8" y2="1897.8" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <rect x="2339.6" y="1949.3" width="26" height="24" rx="5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <text x="2352.6" y="1961.3" class="card-label">N</text>
   <!-- Entity rectangles -->
-  <rect x="975.0" y="914.0" width="170" height="72" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1060" y="950" class="entity-text">User</text>
-  <rect x="280.0" y="356.0" width="200" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="380" y="390" class="entity-text">Notification</text>
-  <rect x="940.0" y="306.0" width="240" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1060" y="340" class="entity-text">MentorAvailability</text>
-  <rect x="300.0" y="1586.0" width="160" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="380" y="1620" class="entity-text">Skill</text>
-  <rect x="1707.5" y="306.0" width="225" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1820" y="340" class="entity-text">MentorshipGoal</text>
-  <rect x="1685.0" y="784.0" width="270" height="72" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1820" y="820" class="entity-text">MentorshipApplication</text>
-  <rect x="2535.0" y="784.0" width="250" height="72" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="2660" y="820" class="entity-text">MentorshipRelation</text>
-  <rect x="1702.5" y="1206.0" width="235" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1820" y="1240" class="entity-text">ReviewAndRating</text>
-  <rect x="2570.0" y="1426.0" width="180" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="2660" y="1460" class="entity-text">Meeting</text>
-  <rect x="1717.5" y="1696.0" width="205" height="68" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.6"/>
-  <text x="1820" y="1730" class="entity-text">MeetingNote</text>
+  <rect x="897.5" y="1083.0" width="165" height="74" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="980.0" y="1120.0" class="entity-text">User</text>
+  <rect x="977.5" y="439.0" width="145" height="62" rx="4" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.6"/>
+  <text x="1050.0" y="470.0" class="subtype-text">Admin</text>
+  <rect x="1402.5" y="608.0" width="155" height="64" rx="4" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.6"/>
+  <text x="1480.0" y="640.0" class="subtype-text">Mentee</text>
+  <rect x="1402.5" y="968.0" width="155" height="64" rx="4" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2.6"/>
+  <text x="1480.0" y="1000.0" class="subtype-text">Mentor</text>
+  <rect x="300.0" y="325.0" width="200" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="400.0" y="360.0" class="entity-text">Notification</text>
+  <rect x="345.0" y="1845.0" width="150" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="420.0" y="1880.0" class="entity-text">Skill</text>
+  <rect x="2072.5" y="275.0" width="255" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="2200.0" y="310.0" class="entity-text">MentorshipGoal</text>
+  <rect x="2037.5" y="784.0" width="325" height="72" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="2200.0" y="820.0" class="entity-text">MentorshipApplication</text>
+  <rect x="2025.0" y="1205.0" width="270" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="2160.0" y="1240.0" class="entity-text">MentorAvailability</text>
+  <rect x="2895.0" y="784.0" width="290" height="72" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="3040.0" y="820.0" class="entity-text">MentorshipRelation</text>
+  <rect x="2067.5" y="1605.0" width="265" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="2200.0" y="1640.0" class="entity-text">ReviewAndRating</text>
+  <rect x="2952.5" y="1605.0" width="175" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="3040.0" y="1640.0" class="entity-text">Meeting</text>
+  <rect x="2092.5" y="2005.0" width="215" height="70" rx="4" fill="#FDF2E9" stroke="#1E293B" stroke-width="2.6"/>
+  <text x="2200.0" y="2040.0" class="entity-text">MeetingNote</text>
+  <!-- EER ISA Triangle -->
+  <polygon points="1078.0,737.0 1202.0,737.0 1140.0,823.0" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="2.6"/>
+  <text x="1140.0" y="770.0" class="isa-text">ISA</text>
+  <rect x="902.0" y="764.0" width="170" height="40" rx="5" fill="#FFFFFF" fill-opacity="0.94"/>
+  <text x="987.0" y="777.0" class="isa-note">{disjoint, total}</text>
+  <text x="987.0" y="795.0" class="isa-note">discriminator: role</text>
   <!-- Relationship diamonds -->
-  <polygon points="700,551.0 780.0,595 700,639.0 620.0,595" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="700" y="595" class="diamond-text">Receives</text>
-  <polygon points="1060,561.0 1145.0,605 1060,649.0 975.0,605" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1060" y="605" class="diamond-text">Publishes</text>
-  <polygon points="700,1304.0 785.0,1350 700,1396.0 615.0,1350" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="700" y="1350" class="diamond-text">Possesses</text>
-  <polygon points="1410,527.0 1487.5,570 1410,613.0 1332.5,570" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1410" y="570" class="diamond-text">Defines</text>
-  <polygon points="1820,522.0 1897.5,565 1820,608.0 1742.5,565" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1820" y="565" class="diamond-text">Targets</text>
-  <polygon points="1410,748.0 1487.5,790 1410,832.0 1332.5,790" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1410" y="790" class="diamond-text">Submits</text>
-  <polygon points="1410,891.0 1510.0,935 1410,979.0 1310.0,935" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1410" y="935" class="diamond-text">Receives_App</text>
-  <polygon points="2235,774.0 2327.5,820 2235,866.0 2142.5,820" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2235" y="820" class="diamond-text">Formalizes</text>
-  <polygon points="1410,1067.0 1490.0,1110 1410,1153.0 1330.0,1110" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1410" y="1110" class="diamond-text">Writes</text>
-  <polygon points="1410,1201.0 1512.5,1245 1410,1289.0 1307.5,1245" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1410" y="1245" class="diamond-text">Evaluated_As</text>
-  <polygon points="2245,1011.0 2372.5,1060 2245,1109.0 2117.5,1060" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2245" y="1060" class="diamond-text">Evaluated_Through</text>
-  <polygon points="2660,1095.0 2745.0,1140 2660,1185.0 2575.0,1140" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2660" y="1140" class="diamond-text">Conducts</text>
-  <polygon points="2245,1551.0 2332.5,1595 2245,1639.0 2157.5,1595" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="2245" y="1595" class="diamond-text">Documents</text>
-  <polygon points="1390,1442.0 1467.5,1485 1390,1528.0 1312.5,1485" fill="#E9D8FD" stroke="#1E293B" stroke-width="2.2"/>
-  <text x="1390" y="1485" class="diamond-text">Authors</text>
-
-  <!-- Legend -->
-  <g transform="translate(2390, 1765)">
-    <rect x="0" y="0" width="850" height="285" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
-    <text x="24" y="34" class="legend-title">Chen ER Notation Legend (BLG 317E / BBF 302E Course Standard)</text>
-    <line x1="20" y1="48" x2="830" y2="48" stroke="#CBD5E1" stroke-width="1.5"/>
-
-    <!-- Shapes column -->
-    <rect x="28" y="68" width="90" height="36" fill="#FDE8D7" stroke="#1E293B" stroke-width="2.2"/>
-    <text x="73" y="86" class="entity-text" style="font-size:13px;">Entity</text>
-    <text x="134" y="91" class="legend-text">Strong Entity Set</text>
-
-    <polygon points="73,118 118,141 73,164 28,141" fill="#E9D8FD" stroke="#1E293B" stroke-width="2"/>
-    <text x="73" y="141" class="diamond-text" style="font-size:12px;">Rel.</text>
-    <text x="134" y="146" class="legend-text">Relationship Set (M:N, 1:N, 1:1)</text>
-
-    <ellipse cx="73" cy="194" rx="45" ry="18" fill="#FEF9C3" stroke="#1E293B" stroke-width="1.6"/>
-    <text x="73" y="194" class="attr-text" style="font-size:12px;">attr</text>
-    <text x="134" y="199" class="legend-text">Attribute (of Entity or Relationship)</text>
-
-    <ellipse cx="73" cy="244" rx="45" ry="18" fill="#DCFCE7" stroke="#1E293B" stroke-width="2"/>
-    <text x="73" y="244" class="attr-pk" style="font-size:12px;">id</text>
-    <text x="134" y="249" class="legend-text">Primary Key Attribute (underlined)</text>
-
-    <!-- Cardinality & Participation column -->
-    <line x1="430" y1="86" x2="505" y2="86" stroke="#1E293B" stroke-width="2.2"/>
-    <text x="520" y="91" class="legend-text">Thin line: Many (0..N), partial participation</text>
-
-    <line x1="430" y1="136" x2="505" y2="136" stroke="#1E293B" stroke-width="5.5"/>
-    <text x="520" y="141" class="legend-text">Bold line: Many (1..N), total participation (≥ 1)</text>
-
-    <line x1="430" y1="186" x2="502" y2="186" stroke="#1E293B" stroke-width="2.2" marker-end="url(#arrow-thin)"/>
-    <text x="520" y="191" class="legend-text">Thin arrow → diamond: At most 1 (0..1)</text>
-
-    <line x1="430" y1="236" x2="502" y2="236" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
-    <text x="520" y="241" class="legend-text">Bold arrow → diamond: Exactly 1 (total &amp; unique)</text>
-  </g>
-
+  <polygon points="685.0,667.0 765.0,710.0 685.0,753.0 605.0,710.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="685.0" y="710.0" class="diamond-text">Receives</text>
+  <polygon points="710.0,1496.0 792.5,1540.0 710.0,1584.0 627.5,1540.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="710.0" y="1540.0" class="diamond-text">Possesses</text>
+  <polygon points="1830.0,423.0 1907.5,465.0 1830.0,507.0 1752.5,465.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1830.0" y="465.0" class="diamond-text">Defines</text>
+  <polygon points="2200.0,523.0 2277.5,565.0 2200.0,607.0 2122.5,565.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="2200.0" y="565.0" class="diamond-text">Targets</text>
+  <polygon points="1830.0,683.0 1907.5,725.0 1830.0,767.0 1752.5,725.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1830.0" y="725.0" class="diamond-text">Submits</text>
+  <polygon points="1830.0,886.0 1927.5,930.0 1830.0,974.0 1732.5,930.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1830.0" y="930.0" class="diamond-text">Receives_App</text>
+  <polygon points="1810.0,1098.0 1892.5,1140.0 1810.0,1182.0 1727.5,1140.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1810.0" y="1140.0" class="diamond-text">Publishes</text>
+  <polygon points="2630.0,776.0 2720.0,820.0 2630.0,864.0 2540.0,820.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="2630.0" y="820.0" class="diamond-text">Formalizes</text>
+  <polygon points="3040.0,1187.0 3125.0,1230.0 3040.0,1273.0 2955.0,1230.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="3040.0" y="1230.0" class="diamond-text">Conducts</text>
+  <polygon points="2660.0,1192.0 2777.5,1240.0 2660.0,1288.0 2542.5,1240.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="2660.0" y="1240.0" class="diamond-text">Evaluated_Through</text>
+  <polygon points="1570.0,1439.0 1645.0,1480.0 1570.0,1521.0 1495.0,1480.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1570.0" y="1480.0" class="diamond-text">Writes</text>
+  <polygon points="1570.0,1632.0 1667.5,1675.0 1570.0,1718.0 1472.5,1675.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1570.0" y="1675.0" class="diamond-text">Evaluated_As</text>
+  <polygon points="1570.0,1918.0 1647.5,1960.0 1570.0,2002.0 1492.5,1960.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="1570.0" y="1960.0" class="diamond-text">Authors</text>
+  <polygon points="2660.0,1837.0 2747.5,1880.0 2660.0,1923.0 2572.5,1880.0" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2.2"/>
+  <text x="2660.0" y="1880.0" class="diamond-text">Documents</text>
+  <!-- Attribute ellipses -->
+  <ellipse cx="745.0" cy="880.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="745.0" y="880.0" class="attr-pk">id</text>
+  <ellipse cx="630.0" cy="945.0" rx="68" ry="25" fill="#E0F2FE" stroke="#334155" stroke-width="1.6"/>
+  <text x="630.0" y="945.0" class="attr-uk">email</text>
+  <line x1="610.5" y1="955.0" x2="649.5" y2="955.0" stroke="#0C4A6E" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <ellipse cx="610.0" cy="1030.0" rx="84" ry="26" fill="#FEF3C7" stroke="#334155" stroke-width="1.6"/>
+  <text x="610.0" y="1030.0" class="attr-comp">full_name</text>
+  <ellipse cx="515.0" cy="1118.0" rx="96" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="515.0" y="1118.0" class="attr-text">password_hash</text>
+  <ellipse cx="690.0" cy="1168.0" rx="58" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="690.0" y="1168.0" class="attr-text">role</text>
+  <ellipse cx="495.0" cy="1200.0" rx="56" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="495.0" y="1200.0" class="attr-text">bio</text>
+  <ellipse cx="640.0" cy="1255.0" rx="88" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="640.0" y="1255.0" class="attr-text">current_title</text>
+  <ellipse cx="520.0" cy="1320.0" rx="88" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="520.0" y="1320.0" class="attr-text">organization</text>
+  <ellipse cx="715.0" cy="1345.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="715.0" y="1345.0" class="attr-text">created_at</text>
+  <ellipse cx="185.0" cy="225.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="185.0" y="225.0" class="attr-pk">id</text>
+  <ellipse cx="345.0" cy="195.0" rx="60" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="345.0" y="195.0" class="attr-text">title</text>
+  <ellipse cx="535.0" cy="210.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="535.0" y="210.0" class="attr-text">message</text>
+  <ellipse cx="160.0" cy="360.0" rx="66" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="160.0" y="360.0" class="attr-text">is_read</text>
+  <ellipse cx="210.0" cy="490.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="210.0" y="490.0" class="attr-text">created_at</text>
+  <ellipse cx="195.0" cy="1780.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="195.0" y="1780.0" class="attr-pk">id</text>
+  <ellipse cx="175.0" cy="1885.0" rx="64" ry="25" fill="#E0F2FE" stroke="#334155" stroke-width="1.6"/>
+  <text x="175.0" y="1885.0" class="attr-uk">name</text>
+  <line x1="159.4" y1="1895.0" x2="190.6" y2="1895.0" stroke="#0C4A6E" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <ellipse cx="230.0" cy="2005.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="230.0" y="2005.0" class="attr-text">category</text>
+  <ellipse cx="460.0" cy="2035.0" rx="84" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="460.0" y="2035.0" class="attr-text">description</text>
+  <ellipse cx="480.0" cy="1495.0" rx="84" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="480.0" y="1495.0" class="attr-text">proficiency</text>
+  <ellipse cx="905.0" cy="1680.0" rx="122" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="905.0" y="1680.0" class="attr-text">years_of_experience</text>
+  <ellipse cx="1940.0" cy="200.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="1940.0" y="200.0" class="attr-pk">id</text>
+  <ellipse cx="2100.0" cy="175.0" rx="60" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2100.0" y="175.0" class="attr-text">title</text>
+  <ellipse cx="2290.0" cy="175.0" rx="84" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2290.0" y="175.0" class="attr-text">description</text>
+  <ellipse cx="2525.0" cy="235.0" rx="138" ry="25" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2525.0" y="235.0" class="attr-text">target_completion_date</text>
+  <ellipse cx="2530.0" cy="320.0" rx="66" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2530.0" y="320.0" class="attr-text">status</text>
+  <ellipse cx="2480.0" cy="405.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2480.0" y="405.0" class="attr-text">created_at</text>
+  <ellipse cx="1970.0" cy="680.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="1970.0" y="680.0" class="attr-pk">id</text>
+  <ellipse cx="2420.0" cy="665.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2420.0" y="665.0" class="attr-text">message</text>
+  <ellipse cx="2490.0" cy="735.0" rx="66" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2490.0" y="735.0" class="attr-text">status</text>
+  <ellipse cx="2000.0" cy="965.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2000.0" y="965.0" class="attr-text">created_at</text>
+  <ellipse cx="2420.0" cy="960.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2420.0" y="960.0" class="attr-text">decided_at</text>
+  <ellipse cx="1990.0" cy="1110.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="1990.0" y="1110.0" class="attr-pk">id</text>
+  <ellipse cx="2200.0" cy="1105.0" rx="88" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2200.0" y="1105.0" class="attr-text">day_of_week</text>
+  <ellipse cx="2415.0" cy="1160.0" rx="76" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2415.0" y="1160.0" class="attr-text">start_time</text>
+  <ellipse cx="2415.0" cy="1265.0" rx="72" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2415.0" y="1265.0" class="attr-text">end_time</text>
+  <ellipse cx="2250.0" cy="1365.0" rx="70" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2250.0" y="1365.0" class="attr-text">is_active</text>
+  <ellipse cx="2870.0" cy="660.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="2870.0" y="660.0" class="attr-pk">id</text>
+  <ellipse cx="3040.0" cy="640.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3040.0" y="640.0" class="attr-text">start_date</text>
+  <ellipse cx="3230.0" cy="660.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3230.0" y="660.0" class="attr-text">end_date</text>
+  <ellipse cx="3340.0" cy="775.0" rx="66" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3340.0" y="775.0" class="attr-text">status</text>
+  <ellipse cx="3335.0" cy="880.0" rx="64" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3335.0" y="880.0" class="attr-text">notes</text>
+  <ellipse cx="1980.0" cy="1760.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="1980.0" y="1760.0" class="attr-pk">id</text>
+  <ellipse cx="2125.0" cy="1790.0" rx="64" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2125.0" y="1790.0" class="attr-text">rating</text>
+  <ellipse cx="2300.0" cy="1790.0" rx="82" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2300.0" y="1790.0" class="attr-text">review_text</text>
+  <ellipse cx="2440.0" cy="1735.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2440.0" y="1735.0" class="attr-text">created_at</text>
+  <ellipse cx="3245.0" cy="1475.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="3245.0" y="1475.0" class="attr-pk">id</text>
+  <ellipse cx="3365.0" cy="1550.0" rx="102" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3365.0" y="1550.0" class="attr-text">scheduled_start</text>
+  <ellipse cx="3390.0" cy="1638.0" rx="98" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3390.0" y="1638.0" class="attr-text">scheduled_end</text>
+  <ellipse cx="3375.0" cy="1728.0" rx="88" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3375.0" y="1728.0" class="attr-text">meeting_link</text>
+  <ellipse cx="3300.0" cy="1812.0" rx="68" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3300.0" y="1812.0" class="attr-text">agenda</text>
+  <ellipse cx="3155.0" cy="1858.0" rx="66" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="3155.0" y="1858.0" class="attr-text">status</text>
+  <ellipse cx="2955.0" cy="1862.0" rx="122" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2955.0" y="1862.0" class="attr-text">cancellation_reason</text>
+  <ellipse cx="1980.0" cy="2175.0" rx="52" ry="24" fill="#DCFCE7" stroke="#334155" stroke-width="1.6"/>
+  <text x="1980.0" y="2175.0" class="attr-pk">id</text>
+  <ellipse cx="2135.0" cy="2195.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2135.0" y="2195.0" class="attr-text">summary</text>
+  <ellipse cx="2315.0" cy="2195.0" rx="88" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2315.0" y="2195.0" class="attr-text">action_items</text>
+  <ellipse cx="2475.0" cy="2150.0" rx="78" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="2475.0" y="2150.0" class="attr-text">created_at</text>
+  <ellipse cx="345.0" cy="985.0" rx="74" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="345.0" y="985.0" class="attr-text">first_name</text>
+  <ellipse cx="345.0" cy="1055.0" rx="72" ry="24" fill="#FEFCE8" stroke="#334155" stroke-width="1.6"/>
+  <text x="345.0" y="1055.0" class="attr-text">last_name</text>
+  <!-- Notation Legend -->
+  <rect x="2640" y="1940" width="895" height="330" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2.0"/>
+  <text x="2664" y="1974" class="legend-title">Chen / EER Notation Legend (ITU BBF 302E Standard)</text>
+  <line x1="2660" y1="1988" x2="3515" y2="1988" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="2670" y="2008" width="92" height="32" rx="3" fill="#FDF2E9" stroke="#1E293B" stroke-width="2"/>
+  <text x="2716" y="2024" class="legend-text" text-anchor="middle" dominant-baseline="central" font-weight="700">Entity</text>
+  <text x="2780" y="2028" class="legend-text">Strong Entity Set</text>
+  <polygon points="2686,2056 2746,2056 2716,2090" fill="#DBEAFE" stroke="#1E3A8A" stroke-width="2"/>
+  <text x="2716" y="2069" class="legend-text" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="12">ISA</text>
+  <text x="2780" y="2078" class="legend-text">EER Specialization (disjoint, total)</text>
+  <polygon points="2716,2102 2762,2124 2716,2146 2670,2124" fill="#EDE9FE" stroke="#4C1D95" stroke-width="2"/>
+  <text x="2716" y="2124" class="legend-text" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="12">Rel.</text>
+  <text x="2780" y="2129" class="legend-text">Relationship Set (1:1, 1:N, M:N)</text>
+  <ellipse cx="2716" cy="2174" rx="44" ry="17" fill="#DCFCE7" stroke="#334155" stroke-width="1.5"/>
+  <text x="2716" y="2174" class="attr-pk" font-size="13">id</text>
+  <text x="2780" y="2179" class="legend-text">Primary Key (solid underline)</text>
+  <ellipse cx="2716" cy="2222" rx="44" ry="17" fill="#E0F2FE" stroke="#334155" stroke-width="1.5"/>
+  <text x="2716" y="2222" class="attr-uk" font-size="13">email</text>
+  <line x1="2696" y1="2231" x2="2736" y2="2231" stroke="#0C4A6E" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="2780" y="2227" class="legend-text">Alternate Unique Key (dashed)</text>
+  <ellipse cx="3154" cy="2024" rx="44" ry="17" fill="#FEF3C7" stroke="#334155" stroke-width="1.5"/>
+  <text x="3154" y="2024" class="attr-comp" font-size="12">full_name</text>
+  <text x="3214" y="2028" class="legend-text">Composite Attribute</text>
+  <line x1="3110" y1="2074" x2="3196" y2="2074" stroke="#1E293B" stroke-width="2.3"/>
+  <text x="3214" y="2079" class="legend-text">Thin line: Many (0..N), partial</text>
+  <line x1="3110" y1="2120" x2="3196" y2="2120" stroke="#1E3A8A" stroke-width="2.2"/>
+  <line x1="3110" y1="2127" x2="3196" y2="2127" stroke="#1E3A8A" stroke-width="2.2"/>
+  <text x="3214" y="2129" class="legend-text">Double line: Total ISA covering</text>
+  <line x1="3110" y1="2174" x2="3192" y2="2174" stroke="#1E293B" stroke-width="2.5" marker-end="url(#arrow-thin)"/>
+  <text x="3214" y="2179" class="legend-text">Thin arrow → rel: At most 1 (0..1)</text>
+  <line x1="3110" y1="2222" x2="3192" y2="2222" stroke="#1E293B" stroke-width="5.5" marker-end="url(#arrow-bold)"/>
+  <text x="3214" y="2227" class="legend-text">Bold arrow → rel: Exactly 1 (1..1)</text>
 </svg>

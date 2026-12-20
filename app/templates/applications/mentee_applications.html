@@ -46,15 +46,26 @@
                                 <td class="small text-muted" style="max-width: 280px;">
                                     {{ a.message }}
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end text-nowrap">
                                     {% if a.status == 'PENDING' %}
                                     <form method="POST" action="{{ url_for('applications.withdraw_application', app_id=a.id) }}" class="d-inline" onsubmit="return confirm('Withdraw this application?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning text-dark">
                                             <i class="bi bi-x-circle"></i> Withdraw
                                         </button>
                                     </form>
+                                    <form method="POST" action="{{ url_for('applications.delete_application', app_id=a.id) }}" class="d-inline ms-1" onsubmit="return confirm('Permanently delete this application?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                    {% elif a.status in ('WITHDRAWN', 'REJECTED') %}
+                                    <form method="POST" action="{{ url_for('applications.delete_application', app_id=a.id) }}" class="d-inline" onsubmit="return confirm('Permanently delete this application?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
                                     {% else %}
-                                    <span class="text-muted small">—</span>
+                                    <span class="text-muted small">Linked to mentorship</span>
                                     {% endif %}
                                 </td>
                             </tr>
