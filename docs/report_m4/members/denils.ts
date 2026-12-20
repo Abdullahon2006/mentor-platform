@@ -138,12 +138,13 @@ DELETE FROM skills WHERE id = %s;                                -- only if tota
 | matching_rows |
 +---------------+
 |             1 |
--- after Figure 4.12 (delete):
 +---------------+
+-- after Figure 4.12 (delete):
 +---------------+
 | matching_rows |
 +---------------+
-|             0 |`,
+|             0 |
++---------------+`,
     },
     {
       kind: "paragraph",
@@ -201,7 +202,6 @@ DELETE FROM user_skills WHERE id = %s AND user_id = %s;`,
       fontSize: 7.3,
       text: `-- Database effect on user_skills for user_id = 6 after Figures 4.14, 4.15 and 4.17:
 -- after Figure 4.14 (INSERT branch): row 1360 created
-+---------------+
 +------+----------------------------------+--------------+---------------------+
 | id   | name                             | proficiency  | years_of_experience |
 +------+----------------------------------+--------------+---------------------+
@@ -209,8 +209,8 @@ DELETE FROM user_skills WHERE id = %s AND user_id = %s;`,
 | 1360 | MySQL Performance Tuning         | ADVANCED     |                   2 |
 |   17 | Python Backend & Flask           | INTERMEDIATE |                   2 |
 |   18 | Relational Database Design & SQL | BEGINNER     |                   1 |
--- after Figure 4.15 (UPDATE branch): same row 1360, now EXPERT / 3 years, still 4 rows
 +------+----------------------------------+--------------+---------------------+
+-- after Figure 4.15 (UPDATE branch): same row 1360, now EXPERT / 3 years, still 4 rows
 +------+----------------------------------+--------------+---------------------+
 | id   | name                             | proficiency  | years_of_experience |
 +------+----------------------------------+--------------+---------------------+
@@ -218,14 +218,15 @@ DELETE FROM user_skills WHERE id = %s AND user_id = %s;`,
 | 1360 | MySQL Performance Tuning         | EXPERT       |                   3 |
 |   17 | Python Backend & Flask           | INTERMEDIATE |                   2 |
 |   18 | Relational Database Design & SQL | BEGINNER     |                   1 |
--- after Figure 4.17 (remove): row 1360 deleted
 +------+----------------------------------+--------------+---------------------+
+-- after Figure 4.17 (remove): row 1360 deleted
 +----+----------------------------------+--------------+---------------------+
 | id | name                             | proficiency  | years_of_experience |
 +----+----------------------------------+--------------+---------------------+
 | 19 | Coding Interview Preparation     | BEGINNER     |                   1 |
 | 17 | Python Backend & Flask           | INTERMEDIATE |                   2 |
-| 18 | Relational Database Design & SQL | BEGINNER     |                   1 |`,
+| 18 | Relational Database Design & SQL | BEGINNER     |                   1 |
++----+----------------------------------+--------------+---------------------+`,
     },
     {
       kind: "code",
