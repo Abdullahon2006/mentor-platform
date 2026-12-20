@@ -179,7 +179,7 @@ WHERE u.id = %s;`,
   authAndRbac: [
     {
       kind: "paragraph",
-      text: "Authentication uses parameterized raw SQL and Werkzeug password helpers (app/auth_util.py). Registration stores generate_password_hash(password), which uses Werkzeug's scrypt method by default; login calls check_password_hash rather than comparing plaintext. After successful verification, login clears the session before storing user_id, role, and user_name. Flask signs its session cookie with SECRET_KEY. The companion auth configuration in PR #57 explicitly sets SESSION_COOKIE_HTTPONLY=True and SESSION_COOKIE_SAMESITE='Lax'; SESSION_COOKIE_SECURE is environment-controlled and remains false for local HTTP development. Access control has four states: Guest (no user_id in session), MENTEE, MENTOR, and ADMIN. @login_required redirects guests to /auth/login with a warning flash. @role_required checks the current database role and redirects an authenticated user outside the allowed role set to /dashboard with a danger flash. Object-level checks bind mutations to the authenticated owner (for example, notification WHERE user_id = %s); Admin-only actions additionally guard self-demotion and self-delete.",
+      text: "Authentication uses parameterized raw SQL and Werkzeug password helpers (app/auth_util.py). Registration stores generate_password_hash(password), which uses Werkzeug's scrypt method by default; login calls check_password_hash rather than comparing plaintext. After successful verification, login clears the session before storing user_id, role, and user_name. Flask signs its session cookie with SECRET_KEY. config.py explicitly sets SESSION_COOKIE_HTTPONLY=True and SESSION_COOKIE_SAMESITE='Lax'; SESSION_COOKIE_SECURE is environment-controlled and remains false for local HTTP development. Access control has four states: Guest (no user_id in session), MENTEE, MENTOR, and ADMIN. @login_required redirects guests to /auth/login with a warning flash. @role_required checks the current database role and redirects an authenticated user outside the allowed role set to /dashboard with a danger flash. Object-level checks bind mutations to the authenticated owner (for example, notification WHERE user_id = %s); Admin-only actions additionally guard self-demotion and self-delete.",
     },
     {
       kind: "code",
@@ -212,6 +212,30 @@ if current_user['id'] == user_id and new_role != 'ADMIN':
 if current_user['id'] == user_id:
     flash("You cannot delete your own active account.", "danger")
     return redirect(url_for('admin.index'))`,
+    },
+    {
+      kind: "code",
+      fontSize: 7.2,
+      text: `# config.py — signed session cookie attributes
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1')
+
+# app/auth_util.py — role authorization check
+def role_required(*allowed_roles):
+    def decorator(view_func):
+        @wraps(view_func)
+        def wrapped_view(*args, **kwargs):
+            if not session.get('user_id'):
+                flash("Please sign in to access this page.", "warning")
+                return redirect(url_for('auth.login'))
+            user = get_current_user()
+            if not user or user.get('role') not in allowed_roles:
+                flash("You do not have permission to access this resource.", "danger")
+                return redirect(url_for('profile.dashboard'))
+            return view_func(*args, **kwargs)
+        return wrapped_view
+    return decorator`,
     },
     {
       kind: "image",
