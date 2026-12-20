@@ -46,7 +46,7 @@ export const ravan: MemberReportModule = {
     },
     {
       kind: "paragraph",
-      text: "Implementation: app/blueprints/auth/routes.py (register(), login()), app/blueprints/profile/routes.py (dashboard(), edit_profile(), notification routes), and app/blueprints/admin/routes.py (index(), change_user_role(), delete_user()). Registration trims and lowercases email, requires email/password/first/last name, restricts self-selected roles to MENTEE or MENTOR, checks for an existing email, and relies on the users.email UNIQUE key as the final duplicate guard. Edit Profile trims names and rejects either blank name before UPDATE. Notification read/update/delete statements are scoped by both notification id and the authenticated user id. Admin role changes accept only MENTEE, MENTOR, or ADMIN; self-demotion and self-delete are blocked with danger flashes. User deletion catches MySQLIntegrityError when mentorship history is protected by FK RESTRICT. Registration creates a welcome notification; application decisions, relationship changes, meetings, and reviews also create system notifications.",
+      text: "Implementation: app/blueprints/auth/routes.py (register(), login()), app/blueprints/profile/routes.py (dashboard(), edit_profile(), notification routes), and app/blueprints/admin/routes.py (index(), change_user_role(), delete_user()). Registration trims and lowercases email, requires email/password/first/last name, restricts self-selected roles to MENTEE or MENTOR, checks for an existing email, and relies on the users.email UNIQUE key as the final duplicate guard. Edit Profile trims names and rejects either blank name before UPDATE. Notification read/update/delete statements are scoped by both notification id and the authenticated user id. Admin role changes accept only MENTEE, MENTOR, or ADMIN; self-demotion is blocked by a danger flash. The admin UI disables the current admin's Delete button; the delete route also blocks a direct self-delete POST with a danger flash. User deletion catches MySQLIntegrityError when mentorship history is protected by FK RESTRICT. Registration creates a welcome notification; application decisions, relationship changes, meetings, and reviews also create system notifications.",
     },
     {
       kind: "code",
@@ -244,10 +244,40 @@ def role_required(*allowed_roles):
       caption: "Figure 5.5 (Ravan): Login page at /auth/login; valid credentials establish the signed session and redirect to /dashboard.",
     },
     {
-      kind: "todo",
-      owner: "@rseyfullayev",
-      issue: 50,
-      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). MySQL 8.0.46 is available again through the existing Docker container, so the app can now be started for the database-backed states. Capture these from the live UI with the URL and flash visible; do not represent them with fabricated screenshots.",
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_allowed_dashboard.png",
+      widthInches: 5.8,
+      caption: "Figure 5.6 (Ravan): Allowed MENTEE dashboard access, showing the CQ-01 snapshot and notifications.",
+    },
+    {
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_guest_dashboard_denied.png",
+      widthInches: 5.8,
+      caption: "Figure 5.7 (Ravan): Guest request for /dashboard redirected to login with the sign-in-required warning.",
+    },
+    {
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_mentee_admin_denied.png",
+      widthInches: 5.8,
+      caption: "Figure 5.8 (Ravan): MENTEE access to an admin resource denied with the authorization warning.",
+    },
+    {
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_admin_self_demote_blocked.png",
+      widthInches: 5.8,
+      caption: "Figure 5.9 (Ravan): Admin self-demotion blocked with a danger flash; the active account remains ADMIN.",
+    },
+    {
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_admin_self_delete_blocked.png",
+      widthInches: 5.8,
+      caption: "Figure 5.10 (Ravan): The active admin's Delete control is disabled in the user management UI.",
+    },
+    {
+      kind: "image",
+      path: "docs/report_m4/assets/ravan/auth_admin_fk_restrict.png",
+      widthInches: 5.8,
+      caption: "Figure 5.11 (Ravan): User deletion blocked because mentorship history references the account (FK RESTRICT).",
     },
   ],
 
