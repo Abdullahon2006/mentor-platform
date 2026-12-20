@@ -5,6 +5,12 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'bbf302e-mentor-platform-secret-key-2026')
+
+    # Explicit cookie policy for Flask's signed session cookie. Keep Secure
+    # configurable so local HTTP development can run while deployments use HTTPS.
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_SECURE = os.environ.get('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1')
     
     # Relational Database Connection (MySQL 8.0)
     # Strictly Raw SQL - No ORM Allowed

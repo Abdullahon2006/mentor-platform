@@ -50,11 +50,8 @@ def dashboard():
                     ON m.relation_id = rel.id
                 WHERE (rel.mentee_id = u.id OR rel.mentor_id = u.id)
                 AND m.status = 'SCHEDULED'
-                AND m.scheduled_start >= CURRENT_TIMESTAMP
-                AND m.scheduled_start <= DATE_ADD(
-                    CURRENT_TIMESTAMP,
-                    INTERVAL 7 DAY
-                )
+                AND m.scheduled_start >= NOW()
+                AND m.scheduled_start <= DATE_ADD(NOW(), INTERVAL 7 DAY)
             ) AS upcoming_meetings_next_7_days
 
         FROM users u

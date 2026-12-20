@@ -19,6 +19,11 @@ def client(app):
     return app.test_client()
 
 
+def test_session_cookie_policy_is_explicit(app):
+    assert app.config["SESSION_COOKIE_HTTPONLY"] is True
+    assert app.config["SESSION_COOKIE_SAMESITE"] == "Lax"
+
+
 def test_registration_rejects_missing_required_fields(client):
     response = client.post(
         "/auth/register",
