@@ -52,6 +52,7 @@ export const ravan: MemberReportModule = {
       kind: "code",
       fontSize: 7.4,
       text: `-- CREATE user (POST /auth/register; email normalized and fields validated first)
+SELECT id FROM users WHERE email = %s; -- duplicate check; email UNIQUE is final guard
 INSERT INTO users (email, password_hash, first_name, last_name, role, current_title, organization, bio)
 VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
 
@@ -61,6 +62,8 @@ INSERT INTO notifications (user_id, title, message) VALUES (%s, %s, %s);
 -- READ user/profile and dashboard notifications
 SELECT id, email, first_name, last_name, role, bio, current_title, organization, created_at
 FROM users WHERE id = %s;
+SELECT id, email, first_name, last_name, role, current_title, organization, created_at
+FROM users ORDER BY created_at DESC LIMIT 15; -- Admin user list
 SELECT id, title, message, is_read, created_at FROM notifications
 WHERE user_id = %s ORDER BY created_at DESC LIMIT 5;
 
@@ -70,6 +73,7 @@ UPDATE users SET first_name = %s, last_name = %s, current_title = %s,
 
 -- UPDATE notification state; read-all is similarly restricted to user_id = %s
 UPDATE notifications SET is_read = TRUE WHERE id = %s AND user_id = %s;
+UPDATE notifications SET is_read = TRUE WHERE user_id = %s AND is_read = FALSE;
 
 -- DELETE notification (POST /notifications/<id>/delete)
 DELETE FROM notifications WHERE id = %s AND user_id = %s;
@@ -80,7 +84,7 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Constraint verification (MySQL 8.0.46; sql/05_constraint_tests_users_notifications.sql, executed with mysql --force): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py; UI flow screenshots below document registration, profile, dashboard, and admin views.",
+      text: "Constraint verification (MySQL 8.0.46; sql/05_constraint_tests_users_notifications.sql, executed with mysql --force): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
     },
     {
       kind: "image",
@@ -151,6 +155,12 @@ WHERE u.id = %s;`,
 | Meetings in next 7 days     |     0 |
 +------------------------------+-------+
 -- Query parameter: Ali Yilmaz's authenticated user id (bound as %s)`,
+    },
+    {
+      kind: "todo",
+      owner: "@rseyfullayev",
+      issue: 50,
+      text: "Add the exact live MySQL result table for executing CQ-01 for Ali Yilmaz, including user_id, full_name, email, role, and the four counters. Keep the matching /dashboard screenshot. Do not infer raw query output solely from the UI screenshot.",
     },
     {
       kind: "image",
