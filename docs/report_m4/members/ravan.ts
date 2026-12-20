@@ -132,8 +132,8 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
         JOIN mentorship_relations rel ON m.relation_id = rel.id
         WHERE (rel.mentee_id = u.id OR rel.mentor_id = u.id)
           AND m.status = 'SCHEDULED'
-          AND m.scheduled_start >= CURRENT_TIMESTAMP
-          AND m.scheduled_start <= DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 7 DAY))
+        AND m.scheduled_start >= NOW()
+        AND m.scheduled_start <= DATE_ADD(NOW(), INTERVAL 7 DAY))
           AS upcoming_meetings_next_7_days
 FROM users u
 WHERE u.id = %s;`,
@@ -163,7 +163,7 @@ WHERE u.id = %s;`,
   authAndRbac: [
     {
       kind: "paragraph",
-      text: "Authentication uses parameterized raw SQL and Werkzeug password helpers (app/auth_util.py). Registration stores generate_password_hash(password), which uses Werkzeug's scrypt method by default; login calls check_password_hash rather than comparing plaintext. After successful verification, login clears the session before storing user_id, role, and user_name. Flask signs its session cookie with SECRET_KEY. Flask's SESSION_COOKIE_HTTPONLY default is true; this repository does not explicitly set SESSION_COOKIE_SAMESITE or SESSION_COOKIE_SECURE, so the report does not claim those flags are configured. Access control has four states: Guest (no user_id in session), MENTEE, MENTOR, and ADMIN. @login_required redirects guests to /auth/login with a warning flash. @role_required checks the current database role and redirects an authenticated user outside the allowed role set to /dashboard with a danger flash. Object-level checks bind mutations to the authenticated owner (for example, notification WHERE user_id = %s); Admin-only actions additionally guard self-demotion and self-delete.",
+      text: "Authentication uses parameterized raw SQL and Werkzeug password helpers (app/auth_util.py). Registration stores generate_password_hash(password), which uses Werkzeug's scrypt method by default; login calls check_password_hash rather than comparing plaintext. After successful verification, login clears the session before storing user_id, role, and user_name. Flask signs its session cookie with SECRET_KEY. The companion auth configuration in PR #57 explicitly sets SESSION_COOKIE_HTTPONLY=True and SESSION_COOKIE_SAMESITE='Lax'; SESSION_COOKIE_SECURE is environment-controlled and remains false for local HTTP development. Access control has four states: Guest (no user_id in session), MENTEE, MENTOR, and ADMIN. @login_required redirects guests to /auth/login with a warning flash. @role_required checks the current database role and redirects an authenticated user outside the allowed role set to /dashboard with a danger flash. Object-level checks bind mutations to the authenticated owner (for example, notification WHERE user_id = %s); Admin-only actions additionally guard self-demotion and self-delete.",
     },
     {
       kind: "code",
@@ -228,9 +228,9 @@ if current_user['id'] == user_id:
     {
       challenge: "Accurate Authorization Evidence and Session Cookie Documentation",
       solution:
-        "Documented the implemented scrypt/session/RBAC behavior from source and identified that SameSite and Secure are not explicitly configured in this repository; retained a TODO for live denied-access evidence rather than inventing screenshots.",
+        "Documented the implemented scrypt/session/RBAC behavior and added explicit HttpOnly and SameSite=Lax cookie settings in companion code PR #57; Secure remains configurable for HTTPS deployments. Retained a TODO for live denied-access evidence rather than inventing screenshots.",
       result:
-        "The report reflects verified code behavior and clearly identifies the remaining cookie-configuration and live-evidence gaps for the team to resolve before final export.",
+        "The report reflects the authentication implementation and identifies the live denied-access evidence still needed before final export.",
     },
   ],
 
