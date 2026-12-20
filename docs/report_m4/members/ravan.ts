@@ -87,10 +87,20 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
       text: "Previously saved MySQL 8.0.46 constraint output (docs/evidence/issue30_users_notifications_mysql.txt, from Issue #30): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. This is prior evidence, not the required M4 rerun. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
     },
     {
-      kind: "todo",
-      owner: "@rseyfullayev",
-      issue: 50,
-      text: "Rerun `mysql --force -u root -p mentor_platform < sql/05_constraint_tests_users_notifications.sql` against the current MySQL 8.0 database and add the exact output here. Keep the pre-existing Issue #30 results labeled as historical until the M4 rerun succeeds.",
+      kind: "paragraph",
+      text: "Fresh M4 constraint rerun on 2026-12-20 against MySQL 8.0.46 in the existing Docker container. The host does not have the mysql CLI, so the repository script was piped into the container's mysql client with `docker exec -i mentor-platform-issue30-db mysql --force -uroot < sql/05_constraint_tests_users_notifications.sql`. The script's transaction rolled back the temporary test rows. T1 rejected the duplicate email (1062), T2 rejected the invalid role (1265), T3 confirmed notifications cascaded from 1 to 0 after user deletion, and T4 rejected an orphan notification (1452).",
+    },
+    {
+      kind: "code",
+      fontSize: 7.2,
+      text: `$ docker exec -i mentor-platform-issue30-db mysql --force -uroot < sql/05_constraint_tests_users_notifications.sql
+ERROR 1062 (23000) at line 13: Duplicate entry 'a3679444-fc6f-11f1-9d7d-52678c7cac70@example.test' for key 'users.email'
+ERROR 1265 (01000) at line 17: Data truncated for column 'role' at row 1
+ERROR 1452 (23000) at line 28: Cannot add or update a child row: a foreign key constraint fails (\`mentor_platform\`.\`notifications\`, CONSTRAINT \`fk_notifications_user\` FOREIGN KEY (\`user_id\`) REFERENCES \`users\` (\`id\`) ON DELETE CASCADE)
+notifications_before_delete
+1
+notifications_after_delete
+0`,
     },
     {
       kind: "image",
@@ -119,7 +129,7 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account. The checked-in query uses CURRENT_TIMESTAMP for both meeting-window bounds; MySQL treats it as the current date and time, equivalent to NOW() here.",
+      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account. The query was executed against MySQL 8.0.46 with user_id = 6 (Ali Yilmaz).",
     },
     {
       kind: "code",
@@ -142,17 +152,21 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
         JOIN mentorship_relations rel ON m.relation_id = rel.id
         WHERE (rel.mentee_id = u.id OR rel.mentor_id = u.id)
           AND m.status = 'SCHEDULED'
-        AND m.scheduled_start >= CURRENT_TIMESTAMP
-        AND m.scheduled_start <= DATE_ADD(CURRENT_TIMESTAMP, INTERVAL 7 DAY))
+        AND m.scheduled_start >= NOW()
+        AND m.scheduled_start <= DATE_ADD(NOW(), INTERVAL 7 DAY))
           AS upcoming_meetings_next_7_days
 FROM users u
 WHERE u.id = %s;`,
     },
     {
-      kind: "todo",
-      owner: "@rseyfullayev",
-      issue: 50,
-      text: "Run the CQ-01 SELECT above in MySQL 8.0 for Ali Yilmaz (user id 6) and replace this TODO with the exact CLI result row, including user_id, full_name, email, role, and all four counters. The Figure 4.8 dashboard is UI evidence and must not be presented as raw query output.",
+      kind: "code",
+      fontSize: 7.2,
+      text: `user_id  full_name  email                 role    unread_notifications_count  pending_applications_count  active_mentorships_count  upcoming_meetings_next_7_days
+6        Ali Yilmaz  ali.yilmaz@itu.edu.tr MENTEE  1                           0                           1                         0`,
+    },
+    {
+      kind: "paragraph",
+      text: "Live MySQL output above is from the exact parameterized CQ-01 query in this section with user_id bound to 6. It is the database result, separate from Figure 4.8's dashboard UI evidence.",
     },
     {
       kind: "image",
@@ -233,7 +247,7 @@ def role_required(*allowed_roles):
       kind: "todo",
       owner: "@rseyfullayev",
       issue: 50,
-      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). The Flask app can start locally, but Docker/MySQL is currently unavailable, so authenticated pages and database-backed FK behavior cannot be captured or verified until the database is running. Do not represent those states with fabricated screenshots.",
+      text: "Add fresh live screenshots under docs/report_m4/assets/ravan/ (keep the URL and flash message visible): auth_allowed_dashboard.png (allowed signed-in dashboard), auth_guest_dashboard_denied.png (guest /dashboard → /auth/login plus ‘Please sign in to access this page.’), auth_mentee_admin_denied.png (MENTEE /admin/ → /dashboard plus ‘You do not have permission to access this resource.’), auth_admin_self_demote_blocked.png, auth_admin_self_delete_blocked.png, and auth_admin_fk_restrict.png (linked user's FK RESTRICT error). MySQL 8.0.46 is available again through the existing Docker container, so the app can now be started for the database-backed states. Capture these from the live UI with the URL and flash visible; do not represent them with fabricated screenshots.",
     },
   ],
 
