@@ -298,7 +298,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
     ["Delete non-accepted application / FR-08", "D", "Mentee (owner), Admin / POST /applications/<id>/delete", "mentorship_applications", "Abdullokhon Valikhonov"],
     ["Mentorship lifecycle & admin cascade delete / FR-10", "C, R, U, D", "Auth / GET /relations/, /<id>, POST /<id>/status; Admin / POST /<id>/delete", "mentorship_relations, meetings, mentorship_applications, notifications", "Gaffar Dulkadir"],
     ["Weekly availability CRUD & utilization / FR-11", "C, R, U, D", "Mentor / GET,POST /availability, /<id>/edit, /toggle, /delete/<id>; Admin / GET /availability/utilization", "mentor_availability, mentorship_relations, meetings", "Gaffar Dulkadir"],
-    ["Conflict-safe meeting booking & status update / FR-12, FR-13", "C, R, U", "Auth / GET,POST /relations/<id>/meetings/book; POST /meetings/<id>/status", "meetings, mentor_availability, mentorship_relations, notifications", "Raimbek Erik"],
+    ["Conflict-safe meeting booking, status update & delete / FR-12, FR-13", "C, R, U, D", "Auth / GET,POST /relations/<id>/meetings/book; POST /meetings/<id>/status, /meetings/<id>/delete", "meetings, mentor_availability, mentorship_relations, notifications", "Raimbek Erik"],
     ["Session notes create, read, edit & delete / FR-14", "C, R, U, D", "Participants / POST /meetings/<id>/notes, /notes/<id>/edit, /delete", "meeting_notes, meetings", "Raimbek Erik"],
     ["Bidirectional reviews CRUD & Leaderboard / FR-15", "C, R, U, D", "Participants / POST /relations/<id>/review, /reviews/<id>/edit, /delete; Public / GET /leaderboard", "reviews_and_ratings, mentorship_relations, users, meetings", "Raimbek Erik"],
   ],
@@ -404,7 +404,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
   ],
 
   routesIntro:
-    "Table 5.1 catalogs all 44 implemented Flask routes across the 8 blueprints, their HTTP methods, view functions, rendered Jinja2 templates (or redirect targets), required access roles, and executed raw SQL operations.",
+    "Table 5.1 catalogs all 45 implemented Flask routes across the 8 blueprints, their HTTP methods, view functions, rendered Jinja2 templates (or redirect targets), required access roles, and executed raw SQL operations.",
 
   routesRows: [
     ["/ (GET)", "index() → redirect(/dashboard or /leaderboard)", "Public / Auth", "Session check"],
@@ -447,6 +447,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
     ["/availability/utilization (GET)", "mentor_utilization() / schedule/utilization.html", "FR-11 / ADMIN", "SELECT (CQ-04 all mentors)"],
     ["/relations/<id>/meetings/book (GET, POST)", "book_meeting() / schedule/book.html", "FR-12 / Auth", "TXN: FOR UPDATE + overlap/avail check + INSERT (meetings)"],
     ["/meetings/<id>/status (POST)", "update_meeting_status()", "FR-13 / Auth", "UPDATE (meetings; enforces cancel reason)"],
+    ["/meetings/<id>/delete (POST)", "delete_meeting()", "FR-13 / Participants (CANCELLED, NO_SHOW), ADMIN (any)", "DELETE (meetings; notes cascade)"],
     ["/meetings/<id>/notes (POST)", "add_meeting_notes()", "FR-14 / Auth", "INSERT (meeting_notes)"],
     ["/notes/<id>/edit, /notes/<id>/delete (POST)", "edit_meeting_note(), delete_meeting_note()", "FR-14 / Auth", "UPDATE / DELETE (meeting_notes)"],
     ["/relations/<id>/review, /reviews/<id>/edit, /delete (POST)", "submit_review(), edit_review(), delete_review()", "FR-15 / Auth", "UPSERT, UPDATE, DELETE (reviews_and_ratings)"],
