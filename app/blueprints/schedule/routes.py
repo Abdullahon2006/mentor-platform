@@ -459,6 +459,47 @@ def update_meeting_status(meeting_id):
     flash(f"Meeting status updated to {new_status}.", "info")
     return redirect(url_for('relations.relation_detail', relation_id=m['relation_id']))
 
+
+# Meetings the two participants may remove themselves: sessions that never took place.
+# SCHEDULED and COMPLETED meetings stay as history (CQ-05 counts COMPLETED meetings);
+# only an ADMIN can delete those, e.g. a record created by mistake.
+DELETABLE_BY_PARTICIPANTS = ('CANCELLED', 'NO_SHOW')
+
+
+@schedule_bp.route('/meetings/<int:meeting_id>/delete', methods=['POST'])
+@login_required
+def delete_meeting(meeting_id):
+    """
+    DELETE a meeting (FR-13: "delete invalid records").
+    Participants may delete their CANCELLED / NO_SHOW meetings, an ADMIN may delete any meeting.
+    Its meeting_notes are removed by ON DELETE CASCADE (fk_notes_meeting).
+    """
+    user = get_current_user()
+    m = _meeting_with_participants(meeting_id)
+    if not m or (user['role'] != 'ADMIN' and user['id'] not in (m['mentee_id'], m['mentor_id'])):
+        flash("Unauthorized.", "danger")
+        return redirect(url_for('relations.list_relations'))
+
+    back = redirect(url_for('relations.relation_detail', relation_id=m['relation_id']))
+    if user['role'] == 'ADMIN':
+        _, deleted = execute_query("DELETE FROM meetings WHERE id = %s", (meeting_id,))
+    else:
+        if m['status'] not in DELETABLE_BY_PARTICIPANTS:
+            flash("Only cancelled or no-show meetings can be deleted. "
+                  "Scheduled and completed meetings are kept as the mentorship's history.", "warning")
+            return back
+        # the status is checked again in the DELETE itself, in case it changed in the meantime
+        _, deleted = execute_query(
+            "DELETE FROM meetings WHERE id = %s AND status IN ('CANCELLED', 'NO_SHOW')",
+            (meeting_id,)
+        )
+
+    if deleted:
+        flash("Meeting deleted.", "info")
+    else:
+        flash("The meeting could not be deleted. It may have been changed or removed already.", "warning")
+    return back
+
 # ---------------------------------------------------------------------
 # Meeting notes CRUD (FR-14, auxiliary table meeting_notes)
 # ---------------------------------------------------------------------
