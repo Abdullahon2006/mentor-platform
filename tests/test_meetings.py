@@ -517,3 +517,74 @@ def test_db_rejects_review_and_note_by_someone_outside_the_mentorship(app, ids):
         with pytest.raises(Exception, match='mentee or mentor of the meeting'):
             execute_query("INSERT INTO meeting_notes (meeting_id, author_id, summary) VALUES (%s, %s, %s)",
                           (meeting, outsider, MARK))
+
+
+# ---------------------------------------------------------------------
+# FR-13: deleting meetings (POST /meetings/<id>/delete)
+# ---------------------------------------------------------------------
+ADMIN = 'admin@itu.edu.tr'
+
+
+def _meeting_exists(meeting_id):
+    return fetch_one("SELECT id FROM meetings WHERE id = %s", (meeting_id,)) is not None
+
+
+def test_participant_deletes_cancelled_meeting_with_its_notes(app, ids):
+    with app.app_context():
+        start = _free_past_slot(ids['mentor'])
+        meeting = _insert_meeting(ids['relation'], start, status='CANCELLED', reason='Exam week')
+        execute_query("INSERT INTO meeting_notes (meeting_id, author_id, summary) VALUES (%s, %s, %s)",
+                      (meeting, ids['mentee'], MARK))
+    response = login(app, MENTEE).post(f'/meetings/{meeting}/delete', follow_redirects=True)
+    assert b'Meeting deleted' in response.data
+    with app.app_context():
+        assert not _meeting_exists(meeting)
+        assert fetch_one("SELECT COUNT(*) AS n FROM meeting_notes WHERE meeting_id = %s", (meeting,))['n'] == 0  # CASCADE
+
+
+def test_mentor_deletes_no_show_meeting(app, ids):
+    with app.app_context():
+        meeting = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='NO_SHOW')
+    login(app, MENTOR).post(f'/meetings/{meeting}/delete')
+    with app.app_context():
+        assert not _meeting_exists(meeting)
+
+
+def test_participants_cannot_delete_completed_or_scheduled_meetings(app, ids):
+    with app.app_context():
+        completed = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='COMPLETED')
+        scheduled = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='SCHEDULED')
+    client = login(app, MENTEE)
+    for meeting in (completed, scheduled):
+        response = client.post(f'/meetings/{meeting}/delete', follow_redirects=True)
+        assert b'Only cancelled or no-show meetings can be deleted' in response.data
+    with app.app_context():
+        assert _meeting_exists(completed) and _meeting_exists(scheduled)
+
+
+def test_outsider_cannot_delete_a_meeting(app, ids):
+    with app.app_context():
+        meeting = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='CANCELLED', reason='Ill')
+    response = login(app, OUTSIDER).post(f'/meetings/{meeting}/delete', follow_redirects=True)
+    assert b'Unauthorized' in response.data
+    with app.app_context():
+        assert _meeting_exists(meeting)
+
+
+def test_admin_deletes_any_meeting(app, ids):
+    with app.app_context():
+        meeting = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='COMPLETED')
+    login(app, ADMIN).post(f'/meetings/{meeting}/delete')
+    with app.app_context():
+        assert not _meeting_exists(meeting)
+
+
+def test_delete_button_only_where_allowed(app, ids):
+    with app.app_context():
+        cancelled = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='CANCELLED', reason='Ill')
+        completed = _insert_meeting(ids['relation'], _free_past_slot(ids['mentor']), status='COMPLETED')
+    page = login(app, MENTEE).get(f"/relations/{ids['relation']}").get_data(as_text=True)
+    assert f'/meetings/{cancelled}/delete' in page
+    assert f'/meetings/{completed}/delete' not in page
+    admin_page = login(app, ADMIN).get(f"/relations/{ids['relation']}").get_data(as_text=True)
+    assert f'/meetings/{completed}/delete' in admin_page

@@ -141,6 +141,12 @@
                                         <i class="bi bi-check2"></i> Mark Completed
                                     </button>
                                 </form>
+                                <form method="POST" action="{{ url_for('schedule.update_meeting_status', meeting_id=m.id) }}">
+                                    <input type="hidden" name="status" value="NO_SHOW">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-person-x"></i> No-show
+                                    </button>
+                                </form>
                                 <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancelModal{{ m.id }}">
                                     Cancel
                                 </button>
@@ -165,6 +171,26 @@
                                                 <button type="submit" class="btn btn-danger btn-sm">Confirm Cancellation</button>
                                             </div>
                                         </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Delete: participants for CANCELLED / NO_SHOW meetings, admin for any meeting (FR-13) -->
+                            {% if user.role == 'ADMIN' or m.status in ('CANCELLED', 'NO_SHOW') %}
+                            <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteMeeting{{ m.id }}">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                            <div class="modal fade" id="deleteMeeting{{ m.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-sm">
+                                    <div class="modal-content">
+                                        <div class="modal-body small">Delete this meeting and its notes? This cannot be undone.</div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Keep</button>
+                                            <form method="POST" action="{{ url_for('schedule.delete_meeting', meeting_id=m.id) }}">
+                                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
