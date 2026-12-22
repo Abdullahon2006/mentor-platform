@@ -404,7 +404,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
   ],
 
   routesIntro:
-    "Table 5.1 catalogs all 45 implemented Flask routes across the 8 blueprints, their HTTP methods, view functions, rendered Jinja2 templates (or redirect targets), required access roles, and executed raw SQL operations.",
+    "Table 5.1 catalogs all 50 implemented Flask routes across the 8 blueprints (grouped into 45 rows), their HTTP methods, view functions, rendered Jinja2 templates (or redirect targets), required access roles, and executed raw SQL operations.",
 
   routesRows: [
     ["/ (GET)", "index() → redirect(/dashboard or /leaderboard)", "Public / Auth", "Session check"],
