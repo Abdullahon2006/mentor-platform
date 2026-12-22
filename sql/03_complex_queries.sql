@@ -6,6 +6,7 @@
 -- =====================================================================
 
 USE mentor_platform;
+SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;  -- match the tables' collation (MySQL 8 clients default to utf8mb4_0900_ai_ci)
 
 -- =====================================================================
 -- CQ-01: Personal Dashboard Summary & Activity Monitor
