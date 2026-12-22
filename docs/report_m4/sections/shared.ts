@@ -356,7 +356,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
         "• Web Framework & Templating: Python 3.10+ (verified on 3.14.10), Flask 3.1.3, Jinja2 3.1.6, Bootstrap 5.3 + Bootstrap Icons (CDN, zero JS build chain).\n" +
         "• Relational DBMS & Driver: MySQL 8.0.46 (InnoDB, utf8mb4_unicode_ci) via mysql-connector-python (MySQLConnectionPool with dictionary cursors).\n" +
         "• Security & Config: Werkzeug 3.1.9 (scrypt password hashing), Flask signed session cookies (HttpOnly, SameSite=Lax), python-dotenv 1.2.4.\n" +
-        "• Seeding & Testing: Faker 40.54.0 (deterministic realistic population in seed_faker.py), pytest 9.2.0 (121 automated unit + live MySQL integration tests).",
+        "• Seeding & Testing: Faker 40.54.0 (deterministic realistic population in seed_faker.py), pytest 9.2.0 (133 automated unit + live MySQL integration tests).",
     },
     {
       kind: "code",
@@ -365,7 +365,7 @@ $ mysql -u root mentor_platform -e "DESCRIBE mentorship_applications;"
 ├── run.py                         # Flask entry point (creates app via create_app())
 ├── config.py                      # Environment-backed Config (.env via python-dotenv)
 ├── requirements.txt               # Exact Python dependencies (Flask, mysql-connector-python, Faker, pytest)
-├── seed_faker.py                  # FK-safe realistic dataset generator (~5,572 total rows)
+├── seed_faker.py                  # FK-safe realistic dataset generator (~5,591 total rows)
 ├── app/
 │   ├── __init__.py                # App factory, 8 blueprint registrations, global notification context processor, DB error handler
 │   ├── db.py                      # MySQLConnectionPool, get_db/close_db, fetch_one, fetch_all, execute_query (100% raw SQL)
@@ -502,7 +502,7 @@ mysql -u root -p < sql/02_seed_data.sql
 # docker exec -i mentor-mysql mysql -uroot -h127.0.0.1 < sql/01_schema.sql
 # docker exec -i mentor-mysql mysql -uroot -h127.0.0.1 < sql/02_seed_data.sql
 
-# 4. Populate full realistic dataset (~5,572 rows) and verify 0 invariant violations across C1-C13
+# 4. Populate full realistic dataset (~5,591 rows) and verify 0 invariant violations across C1-C13
 python3 seed_faker.py
 mysql -u root -p mentor_platform < sql/04_data_consistency_checks.sql
 
@@ -530,5 +530,5 @@ python3 run.py`,
   contributionsIntro:
     "Table 7.1 summarizes each team member's individual contributions, assigned tables, requirements, complex queries, and GitHub usernames for commit-history verification. The assigned TA, Özkan Gezmiş (@gezmisozkan), has been added as a collaborator with full access to https://github.com/Abdullahon2006/mentor-platform.",
 
-  checklistTicked: false,
+  checklistTicked: true,
 };
