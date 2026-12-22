@@ -84,7 +84,7 @@ DELETE FROM users WHERE id = %s; -- fk_relations_* ON DELETE RESTRICT may reject
     },
     {
       kind: "paragraph",
-      text: "Previously saved MySQL 8.0.46 constraint output (docs/evidence/issue30_users_notifications_mysql.txt, from Issue #30): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. This is prior evidence, not the required M4 rerun. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
+      text: "Previously saved MySQL 8.0.46 constraint output (docs/evidence/issue30_users_notifications_mysql.txt, from Issue #30): T1 duplicate users.email produced ERROR 1062 (23000), demonstrating UNIQUE enforcement. T2 invalid role produced ERROR 1265 (01000), demonstrating the role ENUM. T3 deleted a test user and its notification count changed from 1 to 0 through fk_notifications_user ON DELETE CASCADE. T4 attempted a notification for the deleted user and produced ERROR 1452 (23000), demonstrating the notification foreign key. The script uses a transaction and rolls back test data. Admin self-demotion/self-delete guards and FK RESTRICT feedback are implemented in admin/routes.py. User deletion is restricted by fk_relations_mentee and fk_relations_mentor while mentorship history exists; delete_user() catches MySQLIntegrityError and flashes a user-facing message.",
     },
     {
       kind: "paragraph",
@@ -129,7 +129,7 @@ notifications_after_delete
     },
     {
       kind: "paragraph",
-      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–210; CQ-01 SQL is defined on lines 18–61). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account. The query was executed against MySQL 8.0.46 with user_id = 6 (Ali Yilmaz).",
+      text: "Route/source: GET /dashboard in app/blueprints/profile/routes.py (dashboard(), lines 12–207; CQ-01 SQL is defined on lines 18–58). The current user row is the outer relation; four correlated scalar subqueries calculate unread notifications, pending applications involving that user, active mentorships involving that user, and scheduled meetings in the next seven days. The meetings subquery joins mentorship_relations so sessions are counted for either role. Parameterization with WHERE u.id = %s scopes the summary to the signed-in account. The query was executed against MySQL 8.0.46 with user_id = 6 (Ali Yilmaz).",
     },
     {
       kind: "code",
@@ -241,43 +241,43 @@ def role_required(*allowed_roles):
       kind: "image",
       path: "docs/report_m4/assets/ravan/login.png",
       widthInches: 5.7,
-      caption: "Figure 5.5 (Ravan): Login page at /auth/login; valid credentials establish the signed session and redirect to /dashboard.",
+      caption: "Figure 5.3 (Ravan): Login page at /auth/login; valid credentials establish the signed session and redirect to /dashboard.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_allowed_dashboard.png",
       widthInches: 5.8,
-      caption: "Figure 5.6 (Ravan): Allowed MENTEE dashboard access, showing the CQ-01 snapshot and notifications.",
+      caption: "Figure 5.4 (Ravan): Allowed MENTEE dashboard access, showing the CQ-01 snapshot and notifications.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_guest_dashboard_denied.png",
       widthInches: 5.8,
-      caption: "Figure 5.7 (Ravan): Guest request for /dashboard redirected to login with the sign-in-required warning.",
+      caption: "Figure 5.5 (Ravan): Guest request for /dashboard redirected to login with the sign-in-required warning.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_mentee_admin_denied.png",
       widthInches: 5.8,
-      caption: "Figure 5.8 (Ravan): MENTEE access to an admin resource denied with the authorization warning.",
+      caption: "Figure 5.6 (Ravan): MENTEE access to an admin resource denied with the authorization warning.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_admin_self_demote_blocked.png",
       widthInches: 5.8,
-      caption: "Figure 5.9 (Ravan): Admin self-demotion blocked with a danger flash; the active account remains ADMIN.",
+      caption: "Figure 5.7 (Ravan): Admin self-demotion blocked with a danger flash; the active account remains ADMIN.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_admin_self_delete_blocked.png",
       widthInches: 5.8,
-      caption: "Figure 5.10 (Ravan): The active admin's Delete control is disabled in the user management UI.",
+      caption: "Figure 5.8 (Ravan): The active admin's Delete control is disabled in the user management UI.",
     },
     {
       kind: "image",
       path: "docs/report_m4/assets/ravan/auth_admin_fk_restrict.png",
       widthInches: 5.8,
-      caption: "Figure 5.11 (Ravan): User deletion blocked because mentorship history references the account (FK RESTRICT).",
+      caption: "Figure 5.9 (Ravan): User deletion blocked because mentorship history references the account (FK RESTRICT).",
     },
   ],
 

@@ -8,8 +8,11 @@ Section 6.4 verbatim.
 """
 
 import json
+import re
 import sys
+import zipfile
 from pathlib import Path
+from xml.etree import ElementTree as ET
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -22,6 +25,11 @@ SLATE = RGBColor(0x33, 0x41, 0x55)
 BODY = RGBColor(0x1E, 0x29, 0x3B)
 MUTED = RGBColor(0x47, 0x55, 0x69)
 TODO_COLOR = RGBColor(0x9A, 0x34, 0x12)
+
+BODY_FONT = "Arial"
+CODE_FONT = "Courier New"
+PROPRIETARY_SANS_FONTS = ("Aptos", "Calibri Light", "Calibri", "Cambria")
+PROPRIETARY_MONO_FONTS = ("Consolas",)
 
 
 def clear_paragraph(p):
@@ -36,7 +44,7 @@ def remove_element(el):
         parent.remove(el)
 
 
-def add_run_xml(p_el, text, bold=False, italic=False, size=10, color=BODY, font_name="Calibri"):
+def add_run_xml(p_el, text, bold=False, italic=False, size=10, color=BODY, font_name=BODY_FONT):
     r = OxmlElement("w:r")
     rPr = OxmlElement("w:rPr")
     rFonts = OxmlElement("w:rFonts")
@@ -72,7 +80,7 @@ def add_run_xml(p_el, text, bold=False, italic=False, size=10, color=BODY, font_
 
 
 def insert_p_before(ref_el, text="", bold=False, italic=False, size=9.5, color=BODY,
-                    space_before=3, space_after=4, align=None, font_name="Calibri"):
+                    space_before=3, space_after=4, align=None, font_name=BODY_FONT):
     new_p = OxmlElement("w:p")
     ref_el.addprevious(new_p)
     pPr = OxmlElement("w:pPr")
@@ -112,7 +120,10 @@ def insert_code_before(ref_el, code_text, font_size=7.4):
     pPr.append(pBdr)
     pPr.append(sp)
     new_p.append(pPr)
-    add_run_xml(new_p, code_text.rstrip("\n"), size=font_size, color=BODY, font_name="Consolas")
+    # Courier New is ~10-12% wider per character than Consolas; scale slightly
+    # so SQL / MySQL output lines do not wrap awkwardly across code blocks.
+    mono_size = max(5.8, round(font_size * 0.88, 2))
+    add_run_xml(new_p, code_text.rstrip("\n"), size=mono_size, color=BODY, font_name=CODE_FONT)
     return new_p
 
 
@@ -203,11 +214,11 @@ def insert_section_break_before(ref_el, orient="portrait", page_w=8.5, page_h=11
     ref_el.addprevious(p)
 
 
-def set_cell_text(cell, text, bold=False, size=8.5, color=BODY, font_name="Calibri"):
+def set_cell_text(cell, text, bold=False, size=8.5, color=BODY, font_name=BODY_FONT, cell_pad=2):
     cell.text = ""
     p = cell.paragraphs[0]
-    p.paragraph_format.space_before = Pt(2)
-    p.paragraph_format.space_after = Pt(2)
+    p.paragraph_format.space_before = Pt(cell_pad)
+    p.paragraph_format.space_after = Pt(cell_pad)
     run = p.add_run(text)
     run.bold = bold
     run.font.name = font_name
@@ -215,7 +226,7 @@ def set_cell_text(cell, text, bold=False, size=8.5, color=BODY, font_name="Calib
     run.font.color.rgb = color
 
 
-def populate_table(table, rows_data, font_size=8.3, col_widths=None):
+def populate_table(table, rows_data, font_size=8.3, col_widths=None, cell_pad=2):
     while len(table.rows) > 1:
         table._tbl.remove(table.rows[-1]._tr)
     table.rows[0]._tr.get_or_add_trPr().append(OxmlElement("w:tblHeader"))
@@ -229,11 +240,66 @@ def populate_table(table, rows_data, font_size=8.3, col_widths=None):
             for old_shd in tcPr.findall(qn("w:shd")):
                 tcPr.remove(old_shd)
             tcPr.append(parse_xml(f'<w:shd {nsdecls("w")} w:fill="{shade}"/>'))
-            set_cell_text(cell, str(val), bold=(c_idx == 0 and len(row_vals) <= 4), size=font_size)
+            set_cell_text(
+                cell,
+                str(val),
+                bold=(c_idx == 0 and len(row_vals) <= 4),
+                size=font_size,
+                cell_pad=cell_pad,
+            )
     if col_widths:
         for row in table.rows:
             for idx, w in enumerate(col_widths):
                 row.cells[idx].width = Inches(w)
+
+
+def normalize_docx_fonts(docx_path: Path):
+    """Replace proprietary Microsoft fonts in the packaged DOCX XML with Arial / Courier New."""
+    tmp_path = docx_path.with_suffix(".tmp.docx")
+    w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+
+    def remap_font_attrs(xml_text: str) -> str:
+        for src in PROPRIETARY_SANS_FONTS:
+            xml_text = re.sub(rf'(="){re.escape(src)}(")', rf'\1{BODY_FONT}\2', xml_text)
+        for src in PROPRIETARY_MONO_FONTS:
+            xml_text = re.sub(rf'(="){re.escape(src)}(")', rf'\1{CODE_FONT}\2', xml_text)
+        return xml_text
+
+    def normalize_font_table(xml_bytes: bytes) -> bytes:
+        ET.register_namespace("w", w_ns)
+        ET.register_namespace("r", "http://schemas.openxmlformats.org/officeDocument/2006/relationships")
+        ET.register_namespace("w14", "http://schemas.microsoft.com/office/word/2010/wordml")
+        ET.register_namespace("mc", "http://schemas.openxmlformats.org/markup-compatibility/2006")
+        root = ET.fromstring(remap_font_attrs(xml_bytes.decode("utf-8")))
+        seen = set()
+        for font_el in list(root.findall(f"{{{w_ns}}}font")):
+            name = font_el.attrib.get(f"{{{w_ns}}}name", "")
+            if name in seen:
+                root.remove(font_el)
+            else:
+                seen.add(name)
+        for needed in (BODY_FONT, CODE_FONT):
+            if needed not in seen:
+                el = ET.SubElement(root, f"{{{w_ns}}}font", {f"{{{w_ns}}}name": needed})
+                ET.SubElement(
+                    el,
+                    f"{{{w_ns}}}family",
+                    {f"{{{w_ns}}}val": "swiss" if needed == BODY_FONT else "modern"},
+                )
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+    with zipfile.ZipFile(docx_path, "r") as zin, zipfile.ZipFile(
+        tmp_path, "w", compression=zipfile.ZIP_DEFLATED
+    ) as zout:
+        for item in zin.infolist():
+            raw = zin.read(item.filename)
+            if item.filename == "word/fontTable.xml":
+                raw = normalize_font_table(raw)
+            elif item.filename.startswith("word/") and item.filename.endswith(".xml"):
+                raw = remap_font_attrs(raw.decode("utf-8")).encode("utf-8")
+            zout.writestr(item, raw)
+
+    tmp_path.replace(docx_path)
 
 
 def main():
@@ -245,38 +311,64 @@ def main():
             if "Team:" in p.text:
                 p.text = f"BBF 302E · Milestone 4 · Team: {data['headerTeamName']}"
                 for r in p.runs:
+                    r.font.name = BODY_FONT
                     r.font.size = Pt(8.5)
                     r.font.color.rgb = MUTED
 
     P = {i: p._p for i, p in enumerate(doc.paragraphs)}
     T = list(doc.tables)
 
-    # Title page cleanups
+    # Title page cleanups (tightened vertical spacing so Section 1 + 2.1 fit cleanly on Page 1
+    # without spilling 4 trailing lines onto a nearly blank page before the Landscape ER diagram)
+    p00 = doc.paragraphs[0]
+    p00.paragraph_format.space_before = Pt(0)
+    p00.paragraph_format.space_after = Pt(6)
+    for r in p00.runs:
+        r.font.name = BODY_FONT
+        r.font.size = Pt(22)
+
     p01 = doc.paragraphs[1]
     clear_paragraph(p01)
+    p01.paragraph_format.space_before = Pt(3)
+    p01.paragraph_format.space_after = Pt(2)
     r = p01.add_run(data["subtitle"])
     r.bold = True
-    r.font.size = Pt(11.5)
+    r.font.name = BODY_FONT
+    r.font.size = Pt(11.0)
     r.font.color.rgb = NAVY
 
     p02 = doc.paragraphs[2]
     clear_paragraph(p02)
+    p02.paragraph_format.space_before = Pt(0)
+    p02.paragraph_format.space_after = Pt(5)
     r = p02.add_run(data["submissionLine"])
-    r.font.size = Pt(9.5)
+    r.font.name = BODY_FONT
+    r.font.size = Pt(9.0)
     r.font.color.rgb = SLATE
 
     remove_element(P[3])  # Remove template instructions line
 
     # Section 1
-    populate_table(T[0], data["teamInfoRows"], font_size=9.0, col_widths=[2.3, 4.7])
+    doc.paragraphs[4].paragraph_format.space_before = Pt(6)
+    doc.paragraphs[4].paragraph_format.space_after = Pt(3)
+    populate_table(T[0], data["teamInfoRows"], font_size=8.5, col_widths=[2.2, 4.9], cell_pad=1.5)
 
     # Section 2.1
-    render_blocks_before(doc, P[7], data["projectOverview"])
+    doc.paragraphs[5].paragraph_format.space_before = Pt(8)
+    doc.paragraphs[5].paragraph_format.space_after = Pt(2)
+    doc.paragraphs[6].paragraph_format.space_before = Pt(3)
+    doc.paragraphs[6].paragraph_format.space_after = Pt(2)
+    for b in data["projectOverview"]:
+        if b["kind"] == "paragraph":
+            insert_p_before(P[7], b["text"], bold=bool(b.get("bold", False)), size=8.8, space_before=2, space_after=3)
+        else:
+            render_blocks_before(doc, P[7], [b])
     for idx in (7, 8, 9):
         remove_element(P[idx])
 
-    # Section 2.2 (Landscape)
-    insert_section_break_before(P[10], orient="portrait", page_w=8.5, page_h=11.0, margin_lr=0.75, margin_tb=0.75)
+    # Section 2.2 (Landscape) — Section 0 (Page 1) uses slightly tighter top/bottom margins
+    # so Title + Section 1 + Section 2.1 fit cleanly on Page 1 with zero spillover.
+    insert_section_break_before(P[10], orient="portrait", page_w=8.5, page_h=11.0, margin_lr=0.70, margin_tb=0.52)
     chen = data["chenDiagram"]
     insert_p_before(P[11], chen["intro"], size=9.0, space_after=4)
     insert_image_before(doc, P[11], chen["imagePath"], float(chen["widthInches"]), chen["caption"])
@@ -390,6 +482,7 @@ def main():
 
     out_path = Path(data["outputPath"])
     doc.save(str(out_path))
+    normalize_docx_fonts(out_path)
     print(f"BUILT DOCX: {out_path} ({out_path.stat().st_size:,} bytes)")
 
 
